@@ -1,3 +1,4 @@
+import { wholesaleOrderNumber } from "@/helpers/orderNumbers";
 import {
   CATEGORY_TYPE,
   DEPARTMENT_VIEW,
@@ -398,7 +399,7 @@ export const orders_colomn = () => {
       transform: (value: any, row: any, index: number) => (
         <Link href={`/admin/orders/retail/${row.id}`} className="">
           {" "}
-          #{row.id } {row.user_detail.name}
+          {wholesaleOrderNumber(row.id)} {row.user_detail.name}
         </Link>
       ),
     },

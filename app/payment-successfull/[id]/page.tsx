@@ -1,6 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { wholesaleOrderNumber } from "@/helpers/orderNumbers";
 
 const PaymentSuccess = () => {
   const router = useRouter();
@@ -37,7 +38,7 @@ const PaymentSuccess = () => {
 Welcome to Kayhan Family
         </p>
         <p className="text-gray-500 mt-2">
-          Your order #{id}  has been confirmed. Thank you for your purchase!
+          Your order {wholesaleOrderNumber(String(id))} has been confirmed. Thank you for your purchase!
         </p>
 
         {/* Back to Home Button */}
