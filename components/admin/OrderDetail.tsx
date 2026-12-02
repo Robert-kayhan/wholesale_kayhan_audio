@@ -1,3 +1,4 @@
+import { wholesaleOrderNumber } from "@/helpers/orderNumbers";
 import React, { useState } from "react";
 import {
   CheckCircleIcon,
@@ -160,7 +161,7 @@ const OrderDetail = ({ order, viewDetail }) => {
 
       <p className="my-3 px-4 borders-b border-sblack gap-3 flex  text-sm font-serif">
         <div>
-        <span className="font-bold">Order no :</span> #{order.id}
+        <span className="font-bold">Order no :</span> {wholesaleOrderNumber(order.id)}
         </div>
         <div>
         <span className="font-bold">Selected Shipmen :</span>      {order.selected_shipment == STANDARD_DELIVERY ?
