@@ -10,9 +10,11 @@ import { getAccessoriesProduct } from "@/store/actions/home";
 import { Container, SectionHeader, TextLink, productImage } from "./HomeUI";
 
 // API keys -> card titles. "category" groups link to /products?category=, others to /products/<slug>.
+// Note: the API's "batteries" key returns the Accessories department (18), not Car Batteries (16).
+// That is intended: car batteries are not sold on the wholesale site.
 const GROUPS = [
   { key: "acessories", title: "Accessories", type: "category" },
-  { key: "batteries", title: "Car batteries", type: "category" },
+  { key: "batteries", title: "Accessories", type: "category" },
   { key: "wiring_harness", title: "ISO wiring harnesses", type: "sub-category" },
   { key: "frames_and_fascia", title: "Frames & fascias", type: "sub-category" },
 ] as const;
@@ -53,7 +55,7 @@ const Accessories = () => {
   return (
     <section className="py-12 sm:py-16" aria-labelledby="accessories-title">
       <Container>
-        <SectionHeader eyebrow="Fitting essentials" title="Everything for the install" description="Harnesses, fascias, batteries and accessories to finish the job." />
+        <SectionHeader eyebrow="Fitting essentials" title="Everything for the install" description="Harnesses, fascias and accessories to finish the job." />
 
         <div className={`grid gap-5 sm:grid-cols-2 ${groups.length >= 4 ? "xl:grid-cols-4" : groups.length === 3 ? "xl:grid-cols-3" : ""}`}>
           {groups.map(({ key, title, type }) => {

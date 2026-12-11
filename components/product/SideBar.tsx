@@ -29,7 +29,7 @@ const SideBar: React.FC<SideBarProps> = ({ showSideBar, setShowSideBar, list, on
   const selected = searchParams.get("category");
 
   useEffect(() => {
-    dispatch(getDepartment({ is_view: DEPARTMENT_VIEW.YES }))
+    dispatch(getDepartment({ is_view: DEPARTMENT_VIEW.YES, wholesale: 1 } as any))
       .unwrap()
       .then((res: any) => {
         const items = res?.data?.result ?? [];

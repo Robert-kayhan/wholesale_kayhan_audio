@@ -125,7 +125,8 @@ export const getProductForShop = createAsyncThunk<listResponse, FormData>(
   async (data, { dispatch, rejectWithValue }) => {
     try {
       // Convert FormData to an object for easy query param handling
-      const queryParams = new URLSearchParams(data as any).toString();
+      // Wholesale site: only products marked "Show in wholesale" (backend filters on type=wholesale)
+      const queryParams = new URLSearchParams({ ...(data as any), type: "wholesale" }).toString();
 
       const res = await api.get<listResponse>(
         `/v1/product/list/shop?${queryParams}`
@@ -152,7 +153,8 @@ export const ProductForShop = createAsyncThunk<listResponse, FormData>(
   async (data, { dispatch, rejectWithValue }) => {
     try {
       // Convert FormData to an object for easy query param handling
-      const queryParams = new URLSearchParams(data as any).toString();
+      // Wholesale site: only products marked "Show in wholesale" (backend filters on type=wholesale)
+      const queryParams = new URLSearchParams({ ...(data as any), type: "wholesale" }).toString();
 
       const res = await api.get<listResponse>(
         `/v1/product/list/shop/${data.slug}?${queryParams}`
@@ -160,15 +162,8 @@ export const ProductForShop = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(toErrorPayload(error)));
-
-      return rejectWithValue(
-        error.response?.data ?? {
-          success: false,
-          message: "An error occurred",
-          errors: [],
-        }
-      );
+      // The product page shows its own "not available" message (no toast)
+      return rejectWithValue(error?.response?.data ?? error);
     }
   }
 );

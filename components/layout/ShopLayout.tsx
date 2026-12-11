@@ -32,7 +32,8 @@ const ShopLayout: React.FC<ShopLayoutProps> = ({ children }) => {
 
   const listDepartments = async () => {
     try {
-      const res = await dispatch(getDepartment({})).unwrap();
+      // Menu: only departments with products marked "Show in wholesale"
+      const res = await dispatch(getDepartment({ wholesale: 1 } as any)).unwrap();
       if (res.success) {
         setData(res?.data?.result ?? []);
       }

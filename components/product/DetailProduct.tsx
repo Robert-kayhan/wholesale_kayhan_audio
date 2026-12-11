@@ -80,6 +80,7 @@ const Detail = () => {
     },
   });
   const [apiHit, setApiHit] = useState(false);
+  const [unavailable, setUnavailable] = useState<string | null>(null);
   const [isLinkCopied, setIsLinkCopied] = useState<boolean>(false);
 
   const [addOns, setAddOns] = useState<any[]>([]);
@@ -110,8 +111,9 @@ const Detail = () => {
         setVariationData((res.data as any).variation);
         setRelatedProduct((res.data as any).relatedProduct);
       }
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      // 404: deleted, or not marked "Show in wholesale"
+      setUnavailable(error?.message && error.message !== "An error occurred" ? error.message : "This product isn't available.");
     }
   }, 200); // 200ms debounce
 
@@ -346,6 +348,17 @@ const Detail = () => {
       </div>
       </div>
       <RelatedProduct eyebrow="You may also need" title="Related products" data={relatedProduct} />
+    </div>
+  ) : unavailable ? (
+    <div className="bg-kayhan-mist px-4 py-16">
+      <div className="mx-auto max-w-lg rounded-2xl bg-white p-8 text-center ring-1 ring-kayhan-line">
+        <p className="text-xl font-bold text-kayhan-ink">Product not available</p>
+        <p className="mt-2 text-sm text-gray-600">{unavailable}</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/" className="inline-flex h-11 items-center rounded-lg bg-kayhan-red px-5 text-sm font-semibold text-white hover:bg-kayhan-red-dark">Back to shop</Link>
+          <a href="mailto:sales@kayhanaudio.com.au" className="inline-flex h-11 items-center rounded-lg px-5 text-sm font-semibold text-kayhan-ink ring-1 ring-kayhan-line hover:bg-kayhan-cream">Ask our trade team</a>
+        </div>
+      </div>
     </div>
   ) : (
     <ProductDetailSkeleton />
