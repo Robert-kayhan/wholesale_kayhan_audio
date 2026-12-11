@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/store/axiosInstance";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import { FormData, listResponse } from "@/helpers/interfaces";
 import { loadCart } from "../slices/cartSlice";
 import { Images } from "lucide-react";
@@ -54,7 +54,7 @@ export const addToCart = createAsyncThunk<any, FormData>(
       }
       return res.data;
     } catch (error: any) {
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error);
     }
   }
@@ -144,7 +144,7 @@ export const cartCountAction = createAsyncThunk(
       };
 
       if (!Cookies.get("loggedIn")) {
-        let cartQuantity = localCart();
+        const cartQuantity = localCart();
 
         dispatch(loadCart(cartQuantity));
 
@@ -163,7 +163,7 @@ export const cartCountAction = createAsyncThunk(
 );
 
 const localCart = () => {
-  let QuantityDataConst = 0;
+  const QuantityDataConst = 0;
   let localData = localStorage.getItem("addToCart");
 
   localData = localData ? JSON.parse(localData) : [];
@@ -218,7 +218,7 @@ export const deleteCart = createAsyncThunk<any, any>(
       }
       return res.data;
     } catch (error: any) {
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error);
     }
   }
@@ -296,7 +296,7 @@ export const myCart = createAsyncThunk<any, FormData>(
       return { result: result };
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {

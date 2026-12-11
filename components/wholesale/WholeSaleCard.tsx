@@ -4,7 +4,7 @@ import { FaEye, FaTimes } from 'react-icons/fa';
 
 const WholeSaleCard = () => {
   return (
-    <div className='w-[49%] border border-gray-200   shadow-md bg-white flex gap-5'>
+    <div className='w-[49%] border border-kayhan-line   shadow-md bg-white flex gap-5'>
       {/* Image Section */}
       <div className='w-[200px] h-full flex-shrink-0 relative bg-gray-200'>
         <Image src='/carplayp.png' alt='Wholesale Image' layout='fill' objectFit='cover' className='rounded-lg mix-blend-darken' />

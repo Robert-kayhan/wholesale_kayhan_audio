@@ -1,63 +1,57 @@
 "use client";
 
-import { ShoppingCartIcon, ArchiveBoxIcon, HeartIcon, HomeIcon, Bars3Icon } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
-import MainCategoryAccordion from "./mobileBottpm/DeptAccordon";
-import { getDepartment } from "@/store/actions/admin/department";
-import { AppDispatch } from "@/store/store";
-import { useDispatch } from "react-redux";
-import { FaBox } from "react-icons/fa";
-interface HeaderProps {
-  departments: any[];
- 
+import React from "react";
+import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import { ClipboardList, Home, LayoutGrid, ShoppingCart, UserRound } from "lucide-react";
+
+interface Props {
+  departments?: any[];
+  /** Opens the "All departments" drawer. */
+  onOpenMenu?: () => void;
 }
 
-const MobileBottomNavigation: React.FC<HeaderProps> = ({departments}) => {
+const MobileBottomNavigation: React.FC<Props> = ({ onOpenMenu }) => {
+  const pathname = usePathname();
+  const { cartCount } = useSelector((state: any) => state.cart);
 
-  const dispatch = useDispatch<AppDispatch>();
-
-  const [open, setOpen] = useState(false);
-  // const [departments, setDepartments] = useState<any[]>([]);
-
-  
-  
-    const listDepartments = async () => {
-      try {
-        const res = await dispatch(getDepartment({})).unwrap();
-        if (res.success && res.data.result.length > 0 ) {
-          // setDepartments(res?.data?.result ?? []);
-        }else{
-        
-        }
-      } catch (error) {
-        console.error("Error fetching departments:", error);
-      }
-    };
+  const item = (active: boolean) =>
+    `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition ${
+      active ? "text-kayhan-red" : "text-gray-600 hover:text-kayhan-ink"
+    }`;
 
   return (
-    <div
-      className="fixed bottom-0 w-full z-[1900] lg:hidden bg-white py-1 shadow-md border-t border-gray-200"
+    <nav
+      aria-label="Shortcuts"
+      className="fixed inset-x-0 bottom-0 z-[1900] border-t border-kayhan-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <div className="flex justify-between items-center w-10/12 mx-auto text-xs font-medium text-gray-700">
-        <Link href="/" className="flex flex-col items-center gap-1">
-          <HomeIcon className="w-6 h-6" />
+      <div className="mx-auto flex max-w-md items-stretch">
+        <Link href="/" className={item(pathname === "/")}>
+          <Home className="h-5 w-5" aria-hidden /> Home
         </Link>
-        <Link href="#" className="flex flex-col items-center gap-1">
-          <HeartIcon className="w-6 h-6" />
+        <button type="button" onClick={onOpenMenu} className={item(false)}>
+          <LayoutGrid className="h-5 w-5" aria-hidden /> Departments
+        </button>
+        <Link href="/shopping-cart" className={item(pathname.startsWith("/shopping-cart"))}>
+          <span className="relative">
+            <ShoppingCart className="h-5 w-5" aria-hidden />
+            {Number(cartCount) > 0 && (
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-kayhan-red px-1 text-[9px] font-bold text-white">
+                {cartCount}
+              </span>
+            )}
+          </span>
+          Cart
         </Link>
-        <div onClick={() => setOpen(!open)} className="flex justify-center items-center w-12 h-12 bg-gray-200 rounded-full cursor-pointer">
-          <Bars3Icon className="w-7 h-7 text-gray-700" />
-        </div>
-        <Link href="/shopping-cart" className="flex flex-col  items-center gap-1">
-          <ShoppingCartIcon className="w-6 h-6" />
+        <Link href="/wholesale/orders" className={item(pathname.startsWith("/wholesale/orders"))}>
+          <ClipboardList className="h-5 w-5" aria-hidden /> Orders
         </Link>
-        <Link href="/user/orders" className="flex flex-col items-center gap-1">
-          <FaBox className="w-6 h-6" />
+        <Link href="/wholesale/dashboard" className={item(pathname.startsWith("/wholesale/dashboard"))}>
+          <UserRound className="h-5 w-5" aria-hidden /> Account
         </Link>
       </div>
-      {open && <MainCategoryAccordion departments={departments} setOpen={setOpen} />}
-    </div>
+    </nav>
   );
 };
 

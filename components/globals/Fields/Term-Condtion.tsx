@@ -5,39 +5,58 @@ import Link from "next/link";
 // import TermsModal from "./TermsModal";
 import Head from 'next/head';
 
-const TermCondition = () => {
-  const [checked, setChecked] = useState(false);
+type TermConditionProps = {
+  // Optional: let the parent form own the "agreed" state (to validate it).
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  error?: string;
+};
+
+const TermCondition = ({ checked: checkedProp, onCheckedChange, error }: TermConditionProps = {}) => {
+  const [checkedState, setCheckedState] = useState(false);
+  const checked = checkedProp ?? checkedState;
+  const setChecked = (v: boolean) => {
+    setCheckedState(v);
+    onCheckedChange?.(v);
+  };
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <div className="flex items-start">
+      <div
+        className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${
+          error ? "border-red-300 bg-red-50" : "border-kayhan-line bg-gray-50"
+        }`}
+      >
         <input
+          id="agree-terms"
           type="checkbox"
           checked={checked}
           onChange={(e) => {
             if (!checked) {
               e.preventDefault();
-              setOpen(true); // open modal instead of checking
+              setOpen(true); // read the terms first, agree in the modal
             } else {
               setChecked(false);
             }
           }}
-          required
-          className="mt-1"
+          aria-invalid={!!error}
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-kayhan-line accent-kayhan-red"
         />
 
-        <p className="mx-2 text-sm">
+        <label htmlFor="agree-terms" className="cursor-pointer text-sm text-gray-700">
           I have read and agree to the{" "}
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="text-blue-600 underline"
+            className="font-semibold text-kayhan-red underline-offset-2 hover:underline"
           >
-            Terms & Conditions
+            Wholesale Terms &amp; Conditions
           </button>
-        </p>
+          .
+        </label>
       </div>
+      {error && <p className="mt-1.5 text-sm text-red-600">{error}</p>}
 
       <TermsModal
         open={open}
@@ -89,15 +108,20 @@ const TermsModal = ({ open, onClose, onAgree }: Props) => {
   const canAgree = hasScrolled && checked;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="terms-title">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-white w-full max-w-4xl rounded-xl shadow-lg overflow-hidden"
+        className="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl"
       >
         {/* Header */}
-        <div className="p-4 border-b font-semibold text-lg">
-          Wholesale Terms & Conditions (B2B)
+        <div className="border-b px-6 py-4">
+          <h2 id="terms-title" className="text-lg font-semibold text-kayhan-ink">
+            Wholesale Terms &amp; Conditions (B2B)
+          </h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Scroll to the end to enable the agreement checkbox.
+          </p>
         </div>
 
         {/* Scrollable Body */}
@@ -285,30 +309,33 @@ const TermsModal = ({ open, onClose, onAgree }: Props) => {
         </div>
 
         {/* Checkbox */}
-        <div className="px-6 py-3 border-t flex gap-2 text-sm">
+        <div className="flex items-center gap-3 border-t px-6 py-3 text-sm">
           <input
+            id="terms-modal-agree"
             type="checkbox"
             disabled={!hasScrolled}
             checked={checked}
             onChange={(e) => setChecked(e.target.checked)}
+            className="h-5 w-5 cursor-pointer accent-kayhan-red disabled:cursor-not-allowed"
           />
-          <label>
-            I have read and agree to the Wholesale Terms & Conditions
+          <label htmlFor="terms-modal-agree" className={hasScrolled ? "text-kayhan-ink" : "text-gray-400"}>
+            I have read and agree to the Wholesale Terms &amp; Conditions
           </label>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2 border rounded">
+        <div className="flex justify-end gap-3 border-t px-6 py-4">
+          <button type="button" onClick={onClose} className="rounded-lg border border-kayhan-line px-5 py-2.5 font-medium text-kayhan-ink hover:bg-gray-50">
             Cancel
           </button>
           <button
+            type="button"
             onClick={onAgree}
             disabled={!canAgree}
-            className={`px-4 py-2 rounded text-white ${
+            className={`rounded-lg px-5 py-2.5 font-semibold text-white transition ${
               canAgree
-                ? "bg-black hover:bg-gray-800"
-                : "bg-gray-400 cursor-not-allowed"
+                ? "bg-kayhan-red hover:bg-kayhan-red-dark"
+                : "cursor-not-allowed bg-gray-300"
             }`}
           >
             I Agree

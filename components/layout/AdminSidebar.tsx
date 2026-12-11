@@ -76,13 +76,13 @@ export default function AdminSidebar() {
 
   return (
     <>
-      <nav className="fixed top-0 z-50 w-full bg-black border-b p-2 border-gray-200 dark:bg-black dark:border-gray-700">
+      <nav className="fixed top-0 z-50 w-full bg-black border-b p-2 border-kayhan-line dark:bg-black dark:border-gray-700">
         <div className="px-3 py-3 lg:px-5 lg:pl-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center justify-start">
               <button
                 type="button"
-                className="inline-flex items-center p-2 text-sm text-gray-500 rounded-lg sm:hidden focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
+                className="inline-flex items-center p-2 text-sm text-gray-500 rounded-lg sm:hidden focus:outline-none focus:ring-2 focus:ring-kayhan-line dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
                 onClick={toggleSidebar}
               >
                 <span className="sr-only">Open sidebar</span>
@@ -106,7 +106,7 @@ export default function AdminSidebar() {
 
       <aside
         id="logo-sidebar"
-        className={`fixed top-0 left-0 z-40 w-56 h-screen pt-20 transition-transform bg-white border-r border-gray-200 sm:translate-x-0 ${
+        className={`fixed top-0 left-0 z-40 w-56 h-screen pt-20 transition-transform bg-white border-r border-kayhan-line sm:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         } dark:bg-white dark:border-gray-700`}
         aria-label="Sidebar"

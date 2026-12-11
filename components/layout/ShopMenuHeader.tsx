@@ -1,188 +1,131 @@
 "use client";
 
-import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
-import { Bars3Icon } from "@heroicons/react/24/outline";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/store/store";
-import { getDepartment } from "@/store/actions/admin/department";
-import { DEPARTMENT_VIEW } from "@/app/constants";
-import MegaMenu from "./MegaMenu";
-import { getCategories } from "@/store/actions/admin/category";
 import { useRouter } from "next/navigation";
-import { ArrowBigDown, ArrowBigDownIcon, FileDownIcon } from "lucide-react";
-import { MdArrowDropDown } from "react-icons/md";
+import { ChevronDown, Menu } from "lucide-react";
+import { AppDispatch } from "@/store/store";
+import { DEPARTMENT_VIEW } from "@/app/constants";
+import { getCategories } from "@/store/actions/admin/category";
+import MegaMenu from "./MegaMenu";
 
 interface HeaderProps {
   data: any[];
   setOpen?: (open: boolean) => void;
 }
+
+export const CLOSED_MENU = {
+  main: {},
+  dept: null as any,
+  department: { show: false, data: [] as any[] },
+  category: { show: false, data: [] as any[] },
+  model: { show: false, data: [] as any[] },
+};
+
 const ShopMenuHeader: React.FC<HeaderProps> = ({ setOpen, data }) => {
-
   const router = useRouter();
-
   const dispatch = useDispatch<AppDispatch>();
-  // const [open, setOpen] = useState<boolean>(false);
-  // const [data, setData] = useState<Record<string, any>[]>([]);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [megaMenu, setMegaMenu] = useState<{ [key: string]: any }>(CLOSED_MENU);
+  const [loadingId, setLoadingId] = useState<number | null>(null);
 
-  const [megaMenu, setMegaMenu] = useState<{ [key: string]: any }>({
-    main: {},
-    department: { show: false, data: [] },
-    category: { show: false, data: [] },
-    model: { show: false, data: [] },
-  });
+  const close = useCallback(() => setMegaMenu(CLOSED_MENU), []);
+  const isOpen = megaMenu.department.show || megaMenu.category.show || megaMenu.model.show;
 
-  const listDepartments = async () => {
+  // Department -> its makes. Departments without makes go straight to their product list.
+  const listCategories = async (row: any) => {
+    if (!row.search) setLoadingId(row.id);
     try {
-      const res = await dispatch(
-        getDepartment({ is_view: DEPARTMENT_VIEW.YES })
-      ).unwrap();
-      if (res.success) {
-        // setData(res?.data?.result ?? []);
-      }
-    } catch (error) {
-      console.error("Error fetching departments:", error);
-    }
-  };
-
-  const listCategories = async (row) => {
-    try {
-      const res = await dispatch(
-        getCategories({ department_id: row.id, ...row })
-      ).unwrap();
+      const res = await dispatch(getCategories({ department_id: row.id, ...row })).unwrap();
       if (res.success) {
         if (row.search || res?.data?.result.length > 0) {
           setMegaMenu((prev) => ({
             ...prev,
             department: { show: true, data: res?.data?.result ?? [] },
-            category: { ...prev.category },
-            model: { ...prev.model },
-            main: row,
-          }));
-        } else {
-          const params = new URLSearchParams({
-            category: row.slug,
-          });
-          const url = `/products/?${params.toString()}`;
-          router.push(url);
-          setMegaMenu({
-            department: { show: false, data: [] },
             category: { show: false, data: [] },
             model: { show: false, data: [] },
-          });
+            main: row,
+            // keep the department for the breadcrumb (search calls only pass id + search)
+            dept: row.search ? prev.dept : row,
+            parent_model: undefined,
+          }));
+        } else {
+          router.push(`/products/?${new URLSearchParams({ category: row.slug }).toString()}`);
+          close();
         }
       }
     } catch (error) {
       console.error("Error fetching categories:", error);
+    } finally {
+      setLoadingId(null);
     }
   };
- 
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMegaMenu({
-          department: { show: false, data: [] },
-          category: { show: false, data: [] },
-          model: { show: false, data: [] },
-        });
-      }
+    const onPointer = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) close();
     };
-
-    document.addEventListener("mousedown", handleClickOutside);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [close]);
+
+  const visible = data.filter((dept) => dept.is_view === DEPARTMENT_VIEW.YES);
 
   return (
-    <div
-      // onMouseLeave={() =>
-      //   setMegaMenu({
-      //     department: { show: false, data: [] },
-      //     category: { show: false, data: [] },
-      //     model: { show: false, data: [] },
-      //   })
-      // }
-      ref={menuRef}
-      className="mt-[0px] relative"
-    >
-      <div className="w-full overflow-auto hide-scrollbar  px-3 items-center bg-gray m-auto hidden lg:flex justify-between dark:bg-white text-amazon_light 2xl:gap-10   align-center text-sm leading-6">
+    <div ref={menuRef} className="relative z-40 hidden border-y border-kayhan-line bg-kayhan-mist lg:block">
+      <div className="hide-scrollbar flex items-center gap-1 overflow-x-auto px-4 lg:px-8">
         <button
-          onClick={() => setOpen?.(!open)}
-          className="flex py-2 my-1 gap-1 max-w-[100px] border px-2 rounded hover:bg-[#cccccc]"
+          type="button"
+          onClick={() => setOpen?.(true)}
+          className="my-2 mr-3 flex shrink-0 items-center gap-2 rounded-full bg-kayhan-red px-4 py-2 text-[13px] font-bold uppercase tracking-wide text-white transition hover:bg-kayhan-red-dark"
         >
-          <Bars3Icon className="h-6 w-6 font-avenir-bold text-xl" />
-          All
+          <Menu className="h-4 w-4" aria-hidden />
+          All departments
         </button>
 
-        {/* <div className="flex"> */}
-        {data.map((dept, index) =>
-          dept.is_view === DEPARTMENT_VIEW.YES ? (
+        {visible.map((dept, index) => {
+          const active = isOpen && megaMenu.dept?.id === dept.id;
+          return (
             <button
-
-            className={`hover:bg-gray-200 hover:border active:scale-75`}
-    //           className={`border-e-2 ${
-    //   index !== dept.length - 1 ? "border-e-2 border-gray-500" : ""
-    // }   px-2 border-gray-500 active:scale-90 transition-transform duration-150 `}
+              type="button"
               key={`${dept.slug}-${index}`}
-              onClick={() => {
-                listCategories({
-                  id: dept.id,
-                  slug: dept.slug,
-                  name: dept.name,
-                });
-              }}
+              aria-expanded={active}
+              onClick={() => (active ? close() : listCategories({ id: dept.id, slug: dept.slug, name: dept.name }))}
+              className={`relative flex shrink-0 items-center gap-1 whitespace-nowrap px-3 py-4 text-[13px] font-bold uppercase tracking-wide transition ${
+                active ? "text-kayhan-red" : "text-kayhan-ink hover:text-kayhan-red"
+              }`}
             >
-              <div className="hover:border hover:border-white py-2 px-1 font-semibold text-sm flex items-center cursor-pointer text-nowrap">
-                {dept.name}<MdArrowDropDown className="h-7 text-lg"/>
-              </div>
+              {dept.name}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${active ? "rotate-180" : ""} ${loadingId === dept.id ? "animate-pulse" : ""}`}
+                aria-hidden
+              />
+              <span className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-kayhan-red transition-opacity ${active ? "opacity-100" : "opacity-0"}`} />
             </button>
-
-          ) : null
-        )}
-
-        {/* </div> */}
-        <Link href="#">
-          <div className="hover:border hover:border-white py-2 px-2 my-1 font-avenir-bold flex items-center cursor-pointer text-nowrap">
-            
-          </div>
-        </Link>
+          );
+        })}
       </div>
 
-      {megaMenu.department.show && (
+      {isOpen && (
         <MegaMenu
-          title={"Kayhan Audio"}
-          position={{ top: "50px" }}
-          link="/departments"
           setMegaMenu={setMegaMenu}
-          data={megaMenu.department.data}
+          data={
+            megaMenu.department.show
+              ? megaMenu.department.data
+              : megaMenu.category.show
+                ? megaMenu.category.data
+                : megaMenu.model.data
+          }
           megaMenuData={megaMenu}
           getData={listCategories}
-        />
-      )}
-      {megaMenu.category.show && (
-        <MegaMenu
-          title={"Kayhan Audio"}
-          position={{ top: "50px" }}
-          link="/departments"
-          setMegaMenu={setMegaMenu}
-          data={megaMenu.category.data}
-          megaMenuData={megaMenu}
-          getData={listCategories}
-        />
-      )}
-
-      {megaMenu.model.show && (
-        <MegaMenu
-          title={"Kayhan Audio"}
-          position={{ top: "50px" }}
-          link="/departments"
-          setMegaMenu={setMegaMenu}
-          data={megaMenu.model.data}
-          megaMenuData={megaMenu}
-          getData={listCategories}
+          onClose={close}
         />
       )}
     </div>

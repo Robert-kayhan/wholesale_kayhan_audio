@@ -70,7 +70,7 @@ const CustomSlider: React.FC = () => {
             transition={{ duration: 0.6, ease: "easeInOut" }}
           >
             <Image
-              priority
+              preload
               quality={100}
               width={2000}
               height={600}

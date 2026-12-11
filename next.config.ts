@@ -3,7 +3,16 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: false,
 
+  // Strip console.log/info/debug from production bundles (auth responses incl. tokens
+  // were being logged to the browser console). console.error/warn are kept.
+  compiler: {
+    removeConsole:
+      process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
+  },
+
   images: {
+    // Next 16 only allows quality 75 by default; hero sliders request 100.
+    qualities: [75, 100],
     remotePatterns: [
       {
         protocol: "https",

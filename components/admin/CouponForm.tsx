@@ -32,7 +32,6 @@ const CouponForm = ({
   setValues,
   values,
 }) => {
-  const fields = [{ id: Date.now(), price_up_to: 0, discount: 0 }];
   // const [values, setValues] = useState({ options: fields });
   // const [errors, setErrors] = useState({});
   const [freeProductOptions, setFreeProductoptions] = useState<any[]>([]);

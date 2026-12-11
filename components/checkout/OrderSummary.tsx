@@ -7,7 +7,7 @@ const OrderSummary = ({ data, apiHit }) => {
   return (
     <div>
       {" "}
-      <div className="w-full md:col-span-1 col-span-3   my-4 p-6 border border-gray-300 rounded-lg shadow-md bg-white">
+      <div className="w-full md:col-span-1 col-span-3   my-4 p-6 border border-kayhan-line rounded-lg shadow-md bg-white">
         <h1 className="text-center text-2xl font-semibold border-b pb-3">
           Order Summary
         </h1>
@@ -42,7 +42,7 @@ const OrderSummary = ({ data, apiHit }) => {
           <div className="flex justify-between w-full mt-2">
             {/* Standard Delivery */}
             <div className="flex items-center gap-2 p-3 border rounded-md cursor-pointer hover:bg-gray-100">
-              <FaTruck className="text-blue-500 text-xl" />
+              <FaTruck className="text-kayhan-red text-xl" />
               <div>
                 <h3 className="font-medium">Standard Delivery</h3>
                 <p className="text-xs text-gray-600">4-7 days</p>
@@ -69,7 +69,7 @@ const OrderSummary = ({ data, apiHit }) => {
         {/* Terms & Conditions */}
         <p className="text-sm text-gray-600">
           By placing an order, you agree to our{" "}
-          <a href="#" className="text-blue-500 hover:underline">
+          <a href="#" className="text-kayhan-red font-medium hover:underline">
             terms & conditions
           </a>
           .

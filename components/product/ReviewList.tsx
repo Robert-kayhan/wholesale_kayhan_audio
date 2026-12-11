@@ -38,7 +38,7 @@ const ReviewList: React.FC = () => {
           reviews.map((review, index) => (
             <div
               key={index}
-              className="p-6 bg-white border border-gray-200 rounded-lg shadow-lg transition-transform transform hover:scale-105 hover:shadow-xl"
+              className="p-6 bg-white border border-kayhan-line rounded-lg shadow-lg transition-transform transform hover:scale-105 hover:shadow-xl"
             >
               {/* Review Header */}
               <div className="flex items-center justify-between mb-4">

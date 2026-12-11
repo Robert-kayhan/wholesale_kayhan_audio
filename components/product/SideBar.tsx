@@ -1,197 +1,155 @@
-import React, { useState, useEffect } from "react";
-import { Search, XCircle, Filter, X } from "lucide-react";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDispatch } from "react-redux";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Search, X } from "lucide-react";
 import { AppDispatch } from "@/store/store";
 import { getDepartment } from "@/store/actions/admin/department";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DEPARTMENT_VIEW } from "@/app/constants";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface SideBarProps {
+  /** Mobile drawer state (controlled by the list page). */
   showSideBar: boolean;
   setShowSideBar: (value: boolean) => void;
-  list:any
+  list: (page: number, params: URLSearchParams, search?: string) => void;
+  /** Lets the page show the department's real name in its heading. */
+  onDepartments?: (departments: any[]) => void;
 }
 
-const SideBar: React.FC<SideBarProps> = ({ showSideBar,list }) => {
-  const [departments, setDepartments] = useState<any[]>([]);
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
-  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
-
+const SideBar: React.FC<SideBarProps> = ({ showSideBar, setShowSideBar, list, onDepartments }) => {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
- 
+
+  const [departments, setDepartments] = useState<any[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const selected = searchParams.get("category");
+
   useEffect(() => {
- 
-    setSelectedDepartment(searchParams.get("category") || null);
+    dispatch(getDepartment({ is_view: DEPARTMENT_VIEW.YES, wholesale: 1 } as any))
+      .unwrap()
+      .then((res: any) => {
+        const items = res?.data?.result ?? [];
+        setDepartments(items);
+        onDepartments?.(items);
+      })
+      .catch((error) => console.error("Error fetching departments:", error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch]);
 
-    const fetchDepartments = async () => {
-      try {
-        const res = await dispatch(getDepartment({ is_view: DEPARTMENT_VIEW.YES })).unwrap();
-        if (res.success) {
-          setDepartments(res?.data?.result ?? []);
-        }
-      } catch (error) {
-        console.error("Error fetching departments:", error);
-      }
-    };
-
-    fetchDepartments();
-  }, [dispatch,  ]);
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  
-    setSearchTerm(e.target.value);
-    list(1,searchParams,e.target.value)
-  };
-
-  const handleDepartmentClick = (departmentSlug: string) => {
+  const pick = (slug: string | null) => {
     const params = new URLSearchParams();
-
-    if (selectedDepartment === departmentSlug) {
-      setSelectedDepartment(null);
-    } else {
-      params.set("category", departmentSlug);
-      setSelectedDepartment(departmentSlug);
-    }
-
- 
-    router.push(`${pathname}?${params.toString()}`);
-
-
-    // router.push(`/product/list?${params.toString()}`);
+    if (slug && slug !== selected) params.set("category", slug);
+    router.push(params.toString() ? `${pathname}?${params}` : pathname);
+    setShowSideBar(false);
   };
 
-  const handleClearFilters = () => {
-    setSelectedDepartment(null);
-    router.push("/products"); // Navigate to only products page
+  const clearAll = () => {
+    setSearchTerm("");
+    router.push("/products");
+    setShowSideBar(false);
   };
 
-  const filteredDepartments = departments ;
-  return (
-    <>
-      {/* Floating Filter Button for Mobile */}
-      <button
-        className="lg:hidden fixed bottom-5 right-5 bg-blue-600 text-white p-3 rounded-full shadow-lg z-50"
-        onClick={() => setIsMobileOpen(true)}
-      >
-        <Filter />
-      </button>
-
-      {/* Desktop Sidebar */}
-      <aside className={`${showSideBar ? "md:block" : "hidden"} absolute z-20 lg:relative lg:block bg-white shadow-lg rounded-lg p-5 space-y-4 h-screen overflow-y-auto border`}>
-        {renderSidebarContent()}
-      </aside>
-
-      {/* Mobile Sidebar (Popup) */}
-      <AnimatePresence>
-        {isMobileOpen && (
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed inset-0 z-50 bg-white shadow-lg w-3/4 sm:w-1/2 h-full p-5 overflow-y-auto"
-          >
-            {/* Close Button */}
-            <button onClick={() => setIsMobileOpen(false)} className="absolute top-3 right-3 text-gray-500">
-              <X size={24} />
-            </button>
-
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Filters</h2>
-
-            {renderSidebarContent()}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Overlay (for closing on click outside) */}
-      {isMobileOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.5 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-0 bg-black z-40"
-          onClick={() => setIsMobileOpen(false)}
-        />
-      )}
-    </>
-  );
-
-  function renderSidebarContent() {
-    return (
-      <>
-        <div className="flex justify-between">
-          <h1 className="text-xl text-black">Filter</h1>
-          <button
-            onClick={handleClearFilters}
-            className="text-sm flex items-center gap-1 font-bold text-red-500 hover:text-red-700"
-          >
-            <XCircle size={16} />
-            Clear Filters
-          </button>
-        </div>
-
-        {/* Search Bar */}
+  const content = (
+    <div className="space-y-6">
+      <div>
+        <label htmlFor="list-search" className="mb-2 block text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+          Search in results
+        </label>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4  text-gray-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
           <input
-            type="text"
+            id="list-search"
+            type="search"
             value={searchTerm}
-            onChange={handleSearchChange}
-            placeholder="Search"
-            className="w-full border pl-10 pr-4 py-2 dark:text-black border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              list(1, searchParams, e.target.value);
+            }}
+            placeholder="Product name or vehicle"
+            className="h-10 w-full rounded-lg border border-kayhan-line pl-9 pr-3 text-sm text-kayhan-ink placeholder:text-gray-400 focus:border-kayhan-red focus:outline-none focus:ring-2 focus:ring-kayhan-red/20"
           />
         </div>
+      </div>
 
-        {/* Department List */}
-        <ul className="space-y-2">
-        <motion.li
-            whileTap={{ scale: 0.9 }}
-            className="flex border hover:scale-110 items-center gap-3 cursor-pointer hover:bg-gray-50 rounded-lg p-2"
-            onClick={handleClearFilters}
-          >
-            <input
-              type="radio"
-              checked={!selectedDepartment}
-              onChange={handleClearFilters}
-              className="w-4 h-4 accent-blue-500 cursor-pointer"
-            />
-            <span className={`text-sm ${!selectedDepartment ? "font-medium text-blue-600" : "text-gray-800"}`}>
-              All
-            </span>
-          </motion.li>
-
-          {filteredDepartments.length > 0 ? (
-            filteredDepartments.map((department) => (
-              <motion.li
-                whileTap={{ scale: 0.9 }}
-                key={department.id}
-                className="flex border hover:scale-110 items-center gap-3 cursor-pointer hover:bg-gray-50 rounded-lg p-2"
-                onClick={() => handleDepartmentClick(department.slug)}
-              >
-                <input
-                  type="radio"
-                  checked={selectedDepartment === department.slug}
-                  onChange={() => handleDepartmentClick(department.slug)}
-                  className="w-4 h-4 accent-blue-500 cursor-pointer"
-                />
-                <span className={`text-sm ${selectedDepartment === department.slug ? "font-medium text-blue-600" : "text-gray-800"}`}>
-                  {department.name}
-                </span>
-              </motion.li>
-            ))
-          ) : (
-            <p className="text-sm text-gray-500">No departments found.</p>
-          )}
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">Department</p>
+        <ul className="space-y-0.5">
+          {[{ id: "all", slug: null, name: "All departments" }, ...departments].map((d) => {
+            const active = d.slug === null ? !selected : selected === d.slug;
+            return (
+              <li key={d.id}>
+                <button
+                  type="button"
+                  onClick={() => (d.slug === null ? pick(null) : pick(d.slug))}
+                  aria-pressed={active}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition ${
+                    active ? "bg-kayhan-ink font-semibold text-white" : "text-kayhan-ink hover:bg-kayhan-mist"
+                  }`}
+                >
+                  {d.name}
+                  {active && <Check className="h-4 w-4" aria-hidden />}
+                </button>
+              </li>
+            );
+          })}
         </ul>
-      </>
-    );
-  }
+      </div>
+
+      <button type="button" onClick={clearAll} className="text-sm font-semibold text-kayhan-red hover:underline">
+        Clear all filters
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop */}
+      <aside className="hidden lg:block">
+        <div className="sticky top-4 rounded-2xl bg-white p-5 ring-1 ring-kayhan-line">{content}</div>
+      </aside>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {showSideBar && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-[1950] bg-black/50 lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowSideBar(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-label="Filters"
+              className="fixed inset-y-0 right-0 z-[2000] flex w-[86vw] max-w-sm flex-col bg-white shadow-2xl lg:hidden"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+            >
+              <div className="flex items-center justify-between border-b border-kayhan-line px-5 py-4">
+                <h2 className="text-lg font-semibold text-kayhan-ink">Filters</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowSideBar(false)}
+                  aria-label="Close filters"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 hover:bg-kayhan-mist"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5">{content}</div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
 };
 
 export default SideBar;

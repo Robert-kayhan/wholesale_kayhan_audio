@@ -35,12 +35,12 @@ const TabComponent: React.FC<TabComponentProps> = ({ tabs,no_title,title,buttonC
      
      }
 
-      <div className={`${TabClass ?TabClass :"tab-labels mx-auto  dark:bg-white flex justify-center md:justify-center space-x-4 overflow-x-auto hide-scrollbar"}`}>
+      <div className={`${TabClass ?TabClass :"tab-labels mx-auto flex justify-center gap-6 overflow-x-auto border-b border-kayhan-line hide-scrollbar"}`}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            className={`tab-label ${buttonClass ? buttonClass : "md:text-lg text-sm py-2 border-b-2 text-ellipsis whitespace-nowrap"} 
-              ${activeTab === tab.id ? "border-black font-bold" : "border-transparent"} 
+            className={`tab-label ${buttonClass ? buttonClass : "md:text-base text-sm px-1 py-2.5 border-b-2 text-ellipsis whitespace-nowrap transition"} 
+              ${activeTab === tab.id ? "border-kayhan-red font-semibold text-kayhan-ink" : "border-transparent text-gray-600 hover:text-kayhan-ink"} 
               ${activeTab === tab.id && buttonClass ? "bg-green-700 text-white" : ""}`
             }
             

@@ -140,7 +140,7 @@ export default function Tabs() {
       {/* Tab Navigation */}
       <div className="flex flex-col items-center relative z-10 p-6">
         <div
-          className="flex mx-auto justify-start w-full overflow-x-auto space-x-6 px-4 border-b border-gray-300 mb-6"
+          className="flex mx-auto justify-start w-full overflow-x-auto space-x-6 px-4 border-b border-kayhan-line mb-6"
           style={{
             scrollbarWidth: "none",
             msOverflowStyle: "none",

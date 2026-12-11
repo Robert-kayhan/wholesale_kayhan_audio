@@ -1,167 +1,98 @@
 "use client";
 
-import React, { useRef, useState, useEffect, useCallback } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import dynamic from "next/dynamic";
-import { SiAfterpay ,SiGooglepay  } from "react-icons/si";
-import { FaCcApplePay,FaHeart } from "react-icons/fa";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Container, ProductCard, ProductCardSkeleton, SectionHeader, TextLink } from "./HomeUI";
 
-import RecomendedSkeletonCard from "@/components/skeleton/RecommnededSkelton";
-const FaChevronLeft = dynamic(() => import("react-icons/fa").then((mod) => mod.FaChevronLeft), {
-  ssr: false,
-});
-
-const FaChevronRight = dynamic(() => import("react-icons/fa").then((mod) => mod.FaChevronRight), {
-  ssr: false,
-});
-
-const TiShoppingCart = dynamic(() => import("react-icons/ti").then((mod) => mod.TiShoppingCart), {
-  ssr: false,
-});
-interface RecommendedProductsProps {
+interface RelatedProductProps {
   title?: string;
-  data?: any;
+  eyebrow?: string;
+  description?: string;
+  data?: any[];
+  /** Show placeholders while the list loads. When not loading and empty, nothing renders. */
+  loading?: boolean;
+  /** Optional "View all" link shown next to the arrows. */
+  viewAll?: { href: string; label: string };
+  /** Section background, e.g. "bg-white" to alternate with the page. */
+  className?: string;
 }
 
-const RelatedProduct: React.FC<RecommendedProductsProps> = ({
-  title = "Recommended Product's",
+/** Horizontally scrolling row of product cards (home "Recommended", product page "Related"). */
+const RelatedProduct: React.FC<RelatedProductProps> = ({
+  title = "Recommended products",
+  eyebrow,
+  description,
   data = [],
+  loading = false,
+  viewAll,
+  className = "",
 }) => {
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [showLeftButton, setShowLeftButton] = useState(false);
-  const [showRightButton, setShowRightButton] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const updateArrows = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
 
   useEffect(() => {
-    const handleResize = () => {
-      if (sliderRef.current) {
-        const { scrollWidth, clientWidth } = sliderRef.current;
-        setShowRightButton(scrollWidth > clientWidth);
-      }
-      setIsMobile(window.innerWidth < 440); 
-    };
-
-    window.addEventListener("resize", handleResize);
-    handleResize();
-
+    updateArrows();
+    const el = trackRef.current;
+    el?.addEventListener("scroll", updateArrows, { passive: true });
+    window.addEventListener("resize", updateArrows);
     return () => {
-      window.removeEventListener("resize", handleResize);
+      el?.removeEventListener("scroll", updateArrows);
+      window.removeEventListener("resize", updateArrows);
     };
-  }, []);
+  }, [updateArrows, data.length, loading]);
 
-  const scrollLeft = useCallback(() => {
-    sliderRef.current?.scrollBy({ left: -320, behavior: "smooth" });
-  }, []);
-  
-  const scrollRight = useCallback(() => {
-    sliderRef.current?.scrollBy({ left: 320, behavior: "smooth" });
-  }, []);
-  
+  const scrollBy = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (sliderRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-        setShowLeftButton(scrollLeft > 0);
-        setShowRightButton(scrollLeft + clientWidth < scrollWidth);
-      }
-    };
+  const items = Array.isArray(data) ? data : [];
+  if (!loading && items.length === 0) return null;
 
-    if (sliderRef.current) {
-      sliderRef.current.addEventListener("scroll", handleScroll);
-      handleScroll();
-    }
-
-    return () => {
-      sliderRef.current?.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
+  const arrowClass =
+    "hidden h-10 w-10 items-center justify-center rounded-full bg-white text-kayhan-ink shadow ring-1 ring-kayhan-line transition hover:bg-kayhan-ink hover:text-white disabled:pointer-events-none disabled:opacity-30 sm:flex";
 
   return (
-    <div className="relative w-full max-w-[90rem] py-[2rem] mx-auto px-4">
-      <h2 className="text-3xl font-bold text-center mb-8 text-gray-800">{title}</h2>
-      <div className="relative flex items-center">
-        {/* Left Scroll Button (Hidden on Mobile) */}
-        {!isMobile && showLeftButton && (
-          <button
-            onClick={scrollLeft}
-            className="absolute left-0 top-1/2 -translate-y-1/2 bg-gray-800 text-white p-3 rounded-full shadow-md z-10"
-          >
-            <FaChevronLeft className="text-xl" />
-          </button>
-        )}
-
+    <section className={`py-12 sm:py-16 ${className}`}>
+      <Container>
+        <SectionHeader
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+          action={
+            <div className="flex items-center gap-4">
+              {viewAll && <TextLink href={viewAll.href}>{viewAll.label}</TextLink>}
+              <div className="flex gap-2">
+              <button type="button" aria-label="Scroll left" disabled={!canPrev} onClick={() => scrollBy(-1)} className={arrowClass}>
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button type="button" aria-label="Scroll right" disabled={!canNext} onClick={() => scrollBy(1)} className={arrowClass}>
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              </div>
+            </div>
+          }
+        />
         <div
-          ref={sliderRef}
-          className="flex gap-2 overflow-x-auto hide-scrollbar scrollbar-hide items-center lg:justify-center w-full scroll-smooth px-2"
+          ref={trackRef}
+          className="hide-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0"
         >
-          {data.length === 0
-            ? [...Array(5)].map((_, index) => (
-                <div key={index} className="flex">
-                  <RecomendedSkeletonCard />
-                </div>
-              ))
-            : data.map((product: any, index: number) => (
-                <Link key={index} href={`/product/${product.slug}`}>
-                  <div className="w-[300px] lg:w-[270px] xl:[340px] md:w-[340px] bg-white h-[450px] p-2 flex flex-col justify-between rounded-xl shadow border border-gray-200 hover:shadow-xl transition-shadow duration-200 mx-auto">
-                    <Image
-                      src={
-                        product.images[0].image.includes("http")
-                          ? product.images[0].image
-                          : process.env.NEXT_PUBLIC_S3_IMG_URL + product.images[0].image
-                      }
-                      alt={product.name}
-                      width={500}
-                      height={300}
-                      priority={index < 2}
-                      className="w-full h-[15rem] object-cover rounded-md"
-                    />
-                    <p className="font-serif  text-black font-semibold line-clamp-1">
-                      {product.name}
-                    </p>
-                     <div className="flex text-black text-xl gap-2">
-                               <SiAfterpay />
-                               <SiGooglepay className="text-2xl" />
-                               <FaCcApplePay />
-                               </div>
-                               {product.in_stock > 0 ? (
-                      <p className="text-base my-2 text-green-700 font-bold">
-                        In Stock
-                      </p>
-                    ) : (
-                      <p className="text-base my-2 text-red-700 font-bold">
-                      Out of stock
-                    </p>
-                    )}
-                    <div className="text-center">
-                      <div className="font-semibold flex gap-2 text-xl text-start mx-2 text-blue-900">
-                  price     {product.wholesale_price !==0 ? product.wholesale_price : "--" }
-                      </div>
-                    </div>
-                       
-                    <Link
-                      href={`/product/${product.slug}`}
-                      className="text-center gap-1 flex justify-center mt-4 w-full bg-blue-900 p-2 rounded-lg text-white font-semibold transition-transform duration-200 hover:scale-105"
-                    >
-                      <TiShoppingCart className="text-xl" /> Buy Now
-                    </Link>
-                  </div>
-                </Link>
-              ))}
+          {(loading ? Array.from({ length: 5 }) : items).map((product: any, i) => (
+            <div key={loading ? i : product?.id ?? i} className="w-[70%] shrink-0 snap-start sm:w-[42%] md:w-[31%] lg:w-[23.5%]">
+              {loading ? <ProductCardSkeleton /> : <ProductCard product={product} />}
+            </div>
+          ))}
         </div>
-
-        {/* Right Scroll Button (Hidden on Mobile) */}
-        {!isMobile && showRightButton && (
-          <button
-            onClick={scrollRight}
-            className="absolute right-0 top-1/2 -translate-y-1/2 bg-gray-800 block lg:hidden text-white p-3 rounded-full shadow-md z-10"
-          >
-            <FaChevronRight className="text-xl" />
-          </button>
-        )}
-      </div>
-    </div>
+      </Container>
+    </section>
   );
 };
 

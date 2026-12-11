@@ -17,13 +17,12 @@ function Orders() {
   const getOrders = async () => {
     try {
       const res = await dispatch(getMyWholesaleOrder({})).unwrap();
-      if (res.success) {
-        console.log("res.data.result", res.data.result);
-
-        setData(res.data.result);
-        setApiHit(true);
-      }
-    } catch (error) { }
+      if (res.success) setData(res.data.result);
+    } catch (error) {
+      console.error("Failed to load orders:", error);
+    } finally {
+      setApiHit(true);
+    }
   };
 
   useEffect(() => {
@@ -37,20 +36,12 @@ function Orders() {
   ];
 
   return (
-    <div className="">
+    <div className="text-kayhan-ink">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My orders</h1>
+        <p className="mt-1 text-sm text-gray-600">Track your wholesale orders, shipping and invoices.</p>
 
-
-      {/* Main Content */}
-      <div className="p-2">
-        <h2 className="text-3xl font-bold  ">Orders</h2>
-        <p className="text-gray-600 mt-2">View and manage customer orders.</p>
-
-
-
-        {/* Orders Table */}
-        <div className="mt-6  bg-white p-2 sm:p-4 md:p-6 rounded-lg shadow w-[350px] sm:w-[60%] lg:w-full overflow-hidden">
-          <h3 className="text-lg sm:text-xl md:text-2xl font-semibold mb-4">Order List</h3>
-
+        <div className="mt-6 overflow-hidden rounded-2xl bg-white ring-1 ring-kayhan-line">
           <div className="w-full overflow-x-auto">
             <Table
               apiHit={apiHit}

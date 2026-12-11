@@ -92,7 +92,7 @@ function AddressPage() {
   }, []);
 
   return (
-    <div className="flex text-black min-h-screen bg-gray-100">
+    <div className="flex text-kayhan-ink">
       <DeleteModal
         open={isDeleteOpen}
         setOpen={setIsDeleteOpen}
@@ -105,7 +105,7 @@ function AddressPage() {
           Manage your shipping and billing addresses.
         </p>
         <button
-          className="mt-6 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600"
+          className="mt-6 bg-kayhan-red text-white px-4 py-2 rounded-md hover:bg-kayhan-red"
           onClick={() => setIsOpen(true)}
         >
           Add New Address
@@ -148,7 +148,7 @@ function AddressPage() {
                 ))}
             </div>
             {data.length == 0 && (
-              <div className="flex  flex-col items-center justify-center p-10 bg-gray-100 rounded-lg">
+              <div className="flex  flex-col items-center justify-center p-10 bg-white rounded-2xl ring-1 ring-kayhan-line">
                 <h3 className="text-2xl font-semibold text-gray-700 mb-2">
                   No Address Found
                 </h3>
@@ -230,7 +230,7 @@ function AddressPage() {
                 Cancel
               </button>
               <button
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                className="px-4 py-2 bg-kayhan-red text-white rounded hover:bg-kayhan-red"
                 onClick={handleAddAddress}
               >
                 Save Address

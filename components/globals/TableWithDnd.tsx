@@ -52,6 +52,8 @@ const DraggableRow: React.FC<{
     }),
   });
 
+  // Standard react-dnd connector pattern; runs during render by design.
+  // eslint-disable-next-line react-hooks/refs
   drag(drop(ref));
 
   return (

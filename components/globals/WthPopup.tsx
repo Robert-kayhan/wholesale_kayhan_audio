@@ -11,7 +11,7 @@ type InjectedProps = {
 };
 
 const WithPopup = <P extends InjectedProps>(WrappedComponent: ComponentType<P>) => {
-    return (props: Omit<P, keyof InjectedProps> & PopupProps) => {
+    const PopupWrapper = (props: Omit<P, keyof InjectedProps> & PopupProps) => {
         const [isOpen, setIsOpen] = useState(true);
 
         const openPopup = () => setIsOpen(true);
@@ -37,6 +37,7 @@ const WithPopup = <P extends InjectedProps>(WrappedComponent: ComponentType<P>) 
             </div>
         );
     };
+    return PopupWrapper;
 };
 
 export default WithPopup;

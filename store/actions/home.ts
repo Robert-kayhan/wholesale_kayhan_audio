@@ -16,7 +16,7 @@ export const getRecomentProduct = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      // home sections fail quietly; the section is hidden
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -42,7 +42,7 @@ export const getAccessoriesProduct = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      // home sections fail quietly; the section is hidden
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -69,7 +69,7 @@ export const getAudioProduct = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      // home sections fail quietly; the section is hidden
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -95,7 +95,7 @@ export const getWeeklyHighlights = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      // home sections fail quietly; the section is hidden
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -120,7 +120,7 @@ export const getHotdeals = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      // home sections fail quietly; the section is hidden
       return rejectWithValue(
         error.response?.data ?? {
           success: false,
@@ -140,17 +140,10 @@ export const contactSupport = createAsyncThunk<listResponse, FormData>(
         data
       );
 
-      if (res.data.success) {
-        console.log(res);
-
-        dispatch(registerSuccess(res.data));
-      }
+      // The contact form shows its own confirmation and errors.
       return res.data;
     } catch (error: any) {
-      console.log(error);
-
-      dispatch(registerError(error));
-      return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(error.response?.data ?? error);
     }
   }
 );

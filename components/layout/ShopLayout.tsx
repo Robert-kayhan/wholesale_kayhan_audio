@@ -32,7 +32,8 @@ const ShopLayout: React.FC<ShopLayoutProps> = ({ children }) => {
 
   const listDepartments = async () => {
     try {
-      const res = await dispatch(getDepartment({})).unwrap();
+      // Menu: only departments with products marked "Show in wholesale"
+      const res = await dispatch(getDepartment({ wholesale: 1 } as any)).unwrap();
       if (res.success) {
         setData(res?.data?.result ?? []);
       }
@@ -98,7 +99,7 @@ const ShopLayout: React.FC<ShopLayoutProps> = ({ children }) => {
           <>
             {/* Dark Overlay */}
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-40"
+              className="fixed inset-0 z-[1950] bg-black/50"
               onClick={() => setSidebarOpen(false)}
             />
 
@@ -108,7 +109,7 @@ const ShopLayout: React.FC<ShopLayoutProps> = ({ children }) => {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -300, opacity: 0 }}
               transition={{ duration: 0.1 }}
-              className="fixed top-0 left-0 w-[300px] h-screen z-50 bg-white shadow-lg"
+              className="fixed left-0 top-0 z-[2000] h-dvh w-[86vw] max-w-sm bg-white shadow-2xl"
             >
               <MenuBarDetail
                 selectedItem={data}
@@ -129,7 +130,7 @@ const ShopLayout: React.FC<ShopLayoutProps> = ({ children }) => {
       )}
 
       {/* Bottom Mobile Navigation & Footer */}
-      <MobileBottomNavigation departments={data} />
+      <MobileBottomNavigation departments={data} onOpenMenu={() => setSidebarOpen(true)} />
       <ShopFooter />
     </div>
   );

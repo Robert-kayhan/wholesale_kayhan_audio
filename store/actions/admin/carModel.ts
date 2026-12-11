@@ -3,7 +3,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import setAuthToken from "@/store/setAuthToken";
 import { AuthResponse, FormData, listResponse } from "@/helpers/interfaces";
 import api from "@/store/axiosInstance";
@@ -36,7 +36,7 @@ export const addCarModel = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -75,7 +75,7 @@ export const editCarModel = createAsyncThunk<listResponse, FormData>(
         return res.data;
       } catch (error: any) {
         console.log("error", error);
-        dispatch(registerError(error.response?.data));
+        dispatch(registerError(toErrorPayload(error)));
   
         console.error(error.response?.data || error.message);
         return rejectWithValue(
@@ -115,7 +115,7 @@ export const deleteCarModel = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -144,7 +144,7 @@ export const detailCarModel = createAsyncThunk<listResponse, FormData>(
         params: data,
       };
 
-      let query = `${process.env.NEXT_PUBLIC_ADDRESS}/v1/car_model/detail/${
+      const query = `${process.env.NEXT_PUBLIC_ADDRESS}/v1/car_model/detail/${
         (data as any)?.id}`;
 
       
@@ -154,7 +154,7 @@ export const detailCarModel = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -181,7 +181,7 @@ export const getCarModels = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {

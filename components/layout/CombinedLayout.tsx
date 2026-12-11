@@ -8,6 +8,7 @@ import { myProfile } from "@/store/actions/auth";
 import ShopLayout from "./ShopLayout";
 import AdminLayout from "./AdminLayout";
  import WholeSaleLayout from "./wholeSaleLayout";
+import AuthLayout from "./AuthLayout";
 
 // Define Props Type
 interface CombinedLayoutProps {
@@ -20,6 +21,13 @@ const getLayout = (pathname: string, children: ReactNode) => {
     admin: AdminLayout,
     shop: ShopLayout,
     wholesale : WholeSaleLayout,
+    // Signed-out pages get a minimal header/footer instead of the shop chrome
+    login: AuthLayout,
+    "sign-in": AuthLayout,
+    signup: AuthLayout,
+    register: AuthLayout,
+    "forgot-password": AuthLayout,
+    "request-send-successfully": AuthLayout,
   };
 
   const firstSegment = pathname.split("/")[1];

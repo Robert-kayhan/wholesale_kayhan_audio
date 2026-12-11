@@ -11,7 +11,7 @@ export const bhandleLogOutCart = (addToData) => {
       }
     }
   
-    let product = localData.filter(
+    const product = localData.filter(
       (product) => product.product_id == addToData.product_id
     );
   

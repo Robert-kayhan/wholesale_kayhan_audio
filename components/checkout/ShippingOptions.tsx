@@ -33,7 +33,7 @@ const ShippingOptions = ({
       icon: FaTruck,
       title: "Standard Delivery",
       description: "4-7 days",
-      iconColor: "text-blue-600",
+      iconColor: "text-kayhan-red",
       option_id: STANDARD_DELIVERY,
     },
     {
@@ -165,8 +165,8 @@ const ShippingOptions = ({
               hover:bg-gray-100 transition-all duration-300 
               ${
                 selectedShipping === option.option_id
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-gray-300"
+                  ? "border-kayhan-red bg-kayhan-red/5"
+                  : "border-kayhan-line"
               }`}
             onClick={() => handleShippingOption(option)}
           >

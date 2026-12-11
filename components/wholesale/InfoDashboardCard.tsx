@@ -8,18 +8,15 @@ interface InfoCardProps {
 }
 
 const InfoDashboardCard: React.FC<InfoCardProps> = ({ title, icon, value }) => (
-  <div
- 
-  className="bg-white p-4 sm:p-6 rounded-lg shadow flex items-center gap-4"
->
-  <div className="text-2xl sm:text-3xl">{icon}</div>
-  <div>
-    <p className="text-sm sm:text-base text-gray-600">{title}</p>
-    <h3 className="text-lg sm:text-2xl font-semibold">
-      {value}
-    </h3>
+  <div className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-kayhan-line">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-kayhan-mist text-xl text-kayhan-red">
+      {icon}
+    </div>
+    <div className="min-w-0">
+      <p className="text-sm text-gray-600">{title}</p>
+      <p className="truncate text-2xl font-bold text-kayhan-ink">{value}</p>
+    </div>
   </div>
-</div>
 );
 
 export default InfoDashboardCard;
