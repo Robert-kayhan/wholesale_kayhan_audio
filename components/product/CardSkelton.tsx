@@ -1,6 +1,6 @@
 const CardSkeleton = () => {
     return (
-      <div className=" border w-full mx-auto border-gray-300 rounded-lg shadow-lg p-4 bg-white  flex flex-col animate-pulse">
+      <div className=" border w-full mx-auto border-kayhan-line rounded-lg shadow-lg p-4 bg-white  flex flex-col animate-pulse">
         {/* Image Placeholder */}
         <div className="relative w-[90%] mx-auto h-[13rem] bg-gray-200 rounded-md" />
   

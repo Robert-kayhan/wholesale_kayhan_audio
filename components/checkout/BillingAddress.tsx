@@ -17,6 +17,7 @@ const BillingForm = ({ billingAddress, setBillingAddress,billingErrors,setBillin
   const [countries, setCountries] = useState<
     { name: string; isoCode: string }[]
   >([]);
+  const [country, setCountrty] = useState();
 
   const handleSubmit = () => {
     console.log("Submitted Values:", billingAddress);
@@ -30,7 +31,7 @@ const BillingForm = ({ billingAddress, setBillingAddress,billingErrors,setBillin
         values={billingAddress}
         setValues={setBillingAddress}
         errors={billingErrors}
-        formFields={formFields(countries,billingAddress,setBillingAddress,billingErrors)}
+        formFields={formFields(countries,billingAddress,setBillingAddress,billingErrors,country,setCountrty)}
         handleSubmit={handleSubmit}
         mode="add"
       />
@@ -40,9 +41,7 @@ const BillingForm = ({ billingAddress, setBillingAddress,billingErrors,setBillin
 
 export default BillingForm;
 
-const formFields = (countries,billingAddress,setBillingAddress,billingErrors): FormField[] => {
-  const [country, setCountrty] = useState();
-  const [states, setStates] = useState([]);
+const formFields = (countries,billingAddress,setBillingAddress,billingErrors,country,setCountrty): FormField[] => {
 
   return [
     {

@@ -190,8 +190,8 @@ const CheckOut: React.FC = () => {
         setIsOpen={setCouponOpen}
       />
 
-      <div className="w-[90%]  mx-auto border-b mb-5">
-        <h1 className="text-3xl p-6 font-extrabold text-black">CheckOut</h1>
+      <div className="mx-auto mb-5 w-[90%] border-b border-kayhan-line">
+        <h1 className="px-2 py-6 text-2xl font-bold tracking-tight text-kayhan-ink sm:text-3xl">Checkout</h1>
        
        
       </div>
@@ -229,8 +229,8 @@ const CheckOut: React.FC = () => {
           )}
         </div>
 
-        <div className="w-full md:col-span-1 col-span-3   my-4 p-6 border border-gray-300 rounded-lg shadow-md bg-white">
-          <h1 className="text-center text-2xl font-semibold border-b pb-3">
+        <div className="col-span-3 my-4 h-fit w-full rounded-2xl bg-white p-6 ring-1 ring-kayhan-line md:col-span-1 md:sticky md:top-4">
+          <h1 className="border-b border-kayhan-line pb-3 text-lg font-semibold text-kayhan-ink">
             Order Summary
           </h1>
 
@@ -258,7 +258,7 @@ const CheckOut: React.FC = () => {
                 return (
                   <div
                     key={i}
-                    className="flex justify-between w-full items-center p-4 gap-6 bg-white shadow-md rounded-lg"
+                    className="flex w-full items-center justify-between gap-6 rounded-lg bg-kayhan-mist p-4"
                   >
                     <div className="flex flex-col">
                       <p className="text-gray-700 font-semibold">{row.name}</p>
@@ -337,7 +337,7 @@ const CheckOut: React.FC = () => {
             By placing an order, you agree to our{" "}
             <Link
               href="/term-condtion"
-              className="text-blue-500 hover:underline"
+              className="text-kayhan-red font-medium hover:underline"
             >
               terms & conditions
             </Link>
@@ -352,13 +352,13 @@ const CheckOut: React.FC = () => {
               }}
               type="checkbox"
               id="terms"
-              className="mr-2 accent-black"
+              className="mr-2 accent-kayhan-red"
             />
             <label htmlFor="terms">
               I have read and agree to the website{" "}
               <Link
                 href="/term-condtion"
-                className="text-blue-500 hover:underline"
+                className="text-kayhan-red font-medium hover:underline"
               >
                 terms & conditions
               </Link>

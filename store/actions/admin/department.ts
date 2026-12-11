@@ -3,7 +3,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import setAuthToken from "@/store/setAuthToken";
 import { AuthResponse, FormData, listResponse } from "@/helpers/interfaces";
 
@@ -32,7 +32,7 @@ export const getDepartment = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -69,7 +69,7 @@ export const addDepartment = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -107,7 +107,7 @@ export const editDepartment = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -145,7 +145,7 @@ export const deleteDepartment = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -181,7 +181,7 @@ export const updateOrderOfDept = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(

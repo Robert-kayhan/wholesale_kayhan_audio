@@ -3,7 +3,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import setAuthToken from "@/store/setAuthToken";
 import { AuthResponse, FormData, listResponse } from "@/helpers/interfaces";
 
@@ -32,7 +32,7 @@ export const getCategories = createAsyncThunk<listResponse, Record<string, any> 
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -69,7 +69,7 @@ export const addCategory = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -107,7 +107,7 @@ export const editCategory = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -145,7 +145,7 @@ export const deleteCategory = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -171,7 +171,7 @@ export const detailCategory = createAsyncThunk<listResponse, FormData>(
         params: data,
       };
 
-      let query = `${process.env.NEXT_PUBLIC_ADDRESS}/v1/category/detail/${
+      const query = `${process.env.NEXT_PUBLIC_ADDRESS}/v1/category/detail/${
         (data as any)?.slug}`;
 
       
@@ -181,7 +181,7 @@ export const detailCategory = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {

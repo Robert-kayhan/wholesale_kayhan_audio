@@ -37,7 +37,7 @@ function AccountDetailsPage() {
   }
 
   return (
-    <div className="flex text-black min-h-screen bg-gray-100">
+    <div className="flex text-kayhan-ink">
       {/* Sidebar */}
       {/* <WholeSaleSidebar /> */}
 

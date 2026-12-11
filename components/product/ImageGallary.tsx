@@ -77,7 +77,7 @@ const ImageGallery = ({ images, handleCart,product }: { images: any[], handleCar
   
 
   return (
-    <div className="md:flex hidden lg:h- lg:col-span-2 lg:sticky top-10 bg-white">
+    <div className="sticky top-4 hidden gap-3 md:flex">
       <div className="flex flex-col items-center space-y-4">
         {showUpButton && (
           <button
@@ -105,7 +105,7 @@ const ImageGallery = ({ images, handleCart,product }: { images: any[], handleCar
                   : process.env.NEXT_PUBLIC_S3_IMG_URL + image.image
               }
               alt={`Thumbnail ${index + 1}`}
-              className={`cursor-pointer w-22 h-20 transition-all duration-300 rounded-md border-2 ${selectedImage === index ? "border-blue-500" : "border-gray-300"
+              className={`cursor-pointer w-22 h-20 transition-all duration-300 rounded-md border-2 ${selectedImage === index ? "border-kayhan-red" : "border-kayhan-line"
                 }`}
               onMouseEnter={() => setSelectedImage(index)}
             />
@@ -121,16 +121,13 @@ const ImageGallery = ({ images, handleCart,product }: { images: any[], handleCar
             </button>
           )}
         </div>
-        <button className="lg:flex hidden mt-6 w-16 py-2 px-4 bg-white items-center justify-center text-black border-2 rounded-full hover:bg-gray-200">
-          <HeartIcon className="h-5" />
-        </button>
+
       </div>
-      <div className="w-full flex flex-col items-center mx-2">
+      <div className="flex w-full flex-col items-center rounded-xl bg-white p-4 ring-1 ring-kayhan-line">
         <Image
           height={1000}
           width={1000}
-          priority
-          objectFit="c"
+          preload
           src={
             images[selectedImage]?.image.includes("http")
               ? images[selectedImage]?.image
@@ -138,19 +135,8 @@ const ImageGallery = ({ images, handleCart,product }: { images: any[], handleCar
               images[selectedImage]?.image
           }
           alt="Main Product"
-          className="w-[90%] h-[270px] lg:h-[400px] object-contain rounded-lg transition-transform duration-300"
+          className="h-[300px] w-full object-contain mix-blend-multiply lg:h-[440px]"
         />
-        <div className="flex space-x-4 mt-6 w-full px-4">
-     
-            <button onClick={downloadUserManual} className="flex-1 line-clamp-3 py-2 px-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition">
-              User manual
-            </button>
-    
-
-          <button onClick={() => handleCart(true)} className="flex-1 py-2 px-2 bg-blue-700 text-white rounded-lg hover:bg-blue-900 transition">
-            Buy Now
-          </button>
-        </div>
       </div>
     </div>
   );

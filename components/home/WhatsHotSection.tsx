@@ -127,7 +127,7 @@ const WhatsHotSection = () => {
                       }
                       alt={product.name || `Product ${index + 1}`}
                       className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                      priority={index < 2}
+                      preload={index < 2}
                     />
                     {product.discount_price > 0 && (
                       <span className="absolute top-3 left-3 bg-red-600 text-lg font-bold text-white px-4 py-2 rounded-full shadow-md">

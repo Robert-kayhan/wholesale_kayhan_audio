@@ -26,6 +26,7 @@ const OrderDetail = ({ order, viewDetail }) => {
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
+  const dispatch = useDispatch<AppDispatch>();
   if (!order) {
     return (
       <div className="text-center py-10 text-lg font-semibold">
@@ -37,9 +38,8 @@ const OrderDetail = ({ order, viewDetail }) => {
   const toggleDrawer = () => {
     setOpen(!open);
   };
- 
 
-  const dispatch = useDispatch<AppDispatch>();
+
   const labelPrint = async () => {
     try {
       const api = printlabel({ cannot: (order as any).tracking_number });

@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/store/axiosInstance";  // Make sure your axios instance is properly set up
-import { registerError, registerSuccess } from "@/store/slices/authSlice";  // Your error handling action
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";  // Your error handling action
 import { listResponse } from "@/helpers/interfaces";  // Assuming the interface exists
 import { FormData } from "@/helpers/interfaces";
 
@@ -15,7 +15,7 @@ export const getuserList = createAsyncThunk<listResponse,FormData>(
     } catch (error: any) {
       console.error("Error response:", error.response?.data || error.message);
       // Dispatching registerError to update the state with the error
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       // Handling errors with rejectWithValue
       return rejectWithValue(
@@ -41,7 +41,7 @@ export const updateUser = createAsyncThunk<
     return res.data;
   } catch (error: any) {
     console.error(error.response?.data || error.message);
-    dispatch(registerError(error));
+    dispatch(registerError(toErrorPayload(error)));
     return rejectWithValue(
       error.response?.data ?? {
         success: false,

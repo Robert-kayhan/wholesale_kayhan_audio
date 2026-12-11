@@ -1,11 +1,16 @@
-import React from 'react'
-import Login from '@/components/auth/Login'
+import type { Metadata } from "next";
+import Login from "@/components/auth/Login";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+};
+
 const page = () => {
   return (
-    <div className='flex justify-center items-center h-[70vh]' >
+    <section className="flex w-full flex-1 items-center justify-center px-4 py-10 md:py-16">
       <Login />
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default page
+export default page;

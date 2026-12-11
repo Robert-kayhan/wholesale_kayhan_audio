@@ -96,7 +96,7 @@ const PaymentSelector = ({
   }, []);
 
   return (
-    <div className="flex flex-col gap-6 mt-6 p-2 bg-white shadow-lg rounded-xl max-w-lg mx-auto border border-gray-300">
+    <div className="flex flex-col gap-6 mt-6 p-2 bg-white shadow-lg rounded-xl max-w-lg mx-auto border border-kayhan-line">
       <h2 className="text-xl font-semibold text-gray-700">
         Select Payment Method
       </h2>
@@ -106,7 +106,7 @@ const PaymentSelector = ({
         {paymentMethods.map((method) => (
           <label
             key={method.id}
-            className="flex items-center gap-3 p-3 cursor-pointer bg-white rounded-lg shadow-sm border border-gray-300 mb-2 hover:border-blue-600 transition"
+            className="flex items-center gap-3 p-3 cursor-pointer bg-white rounded-lg shadow-sm border border-kayhan-line mb-2 hover:border-kayhan-red transition"
           >
             <input
               type="radio"
@@ -119,12 +119,12 @@ const PaymentSelector = ({
             <span
               className={`w-5 h-5 border-2 rounded-full flex items-center justify-center ${
                 selectedMethod === method.id
-                  ? "border-blue-600"
+                  ? "border-kayhan-red"
                   : "border-gray-400"
               }`}
             >
               {selectedMethod === method.id && (
-                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                <div className="w-3 h-3 bg-kayhan-red rounded-full"></div>
               )}
             </span>
             <span className="flex items-center gap-2 text-gray-700 font-medium">
@@ -136,7 +136,7 @@ const PaymentSelector = ({
 
       {/* Payment Form - Render Based on Selected Method */}
       {selectedMethod && (
-        <div className="w-full max-w-md p-3 shadow-md rounded-lg border border-gray-300 bg-gray-50">
+        <div className="w-full max-w-md p-3 shadow-md rounded-lg border border-kayhan-line bg-gray-50">
           {selectedMethod === "credit_card" && (
             <SquarePayment
             selectedShipping={selectedShipping}

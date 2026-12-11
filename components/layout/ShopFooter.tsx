@@ -1,152 +1,115 @@
 "use client";
 import Link from "next/link";
 import React from "react";
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaLinkedin } from "react-icons/fa";
-import { SiAfterpay } from "react-icons/si";
-import { FaPaypal } from "react-icons/fa";
 import Image from "next/image";
+import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { Mail } from "lucide-react";
 
 interface LinkItem {
   name: string;
   link: string;
 }
 
+const COMPANY_LINKS: LinkItem[] = [
+  { name: "About us", link: "/about" },
+  { name: "Contact us", link: "/contact" },
+  { name: "Customer services", link: "/customer-services" },
+];
+
+const ACCOUNT_LINKS: LinkItem[] = [
+  { name: "My orders", link: "/wholesale/orders" },
+  { name: "Dashboard", link: "/wholesale/dashboard" },
+  { name: "Addresses", link: "/wholesale/addresses" },
+  { name: "Account details", link: "/wholesale/details" },
+];
+
+const POLICY_LINKS: LinkItem[] = [
+  { name: "Terms & conditions", link: "/term-condtion" },
+  { name: "Privacy policy", link: "/privacy-policy" },
+  { name: "Return policy", link: "/return-policy" },
+  { name: "Shipping & delivery", link: "/shipping-policy" },
+  { name: "Cancellation & refunds", link: "/cancellation-refunds" },
+  { name: "Report an issue", link: "/report-issue" },
+  { name: "Request a product", link: "/request-a-product" },
+];
+
+const SOCIAL = [
+  { href: "https://www.facebook.com/KayhanAudio/", label: "Facebook", icon: FaFacebook },
+  { href: "https://x.com/AudioKayhan", label: "X", icon: FaXTwitter },
+  { href: "https://www.instagram.com/kayhanaudio/", label: "Instagram", icon: FaInstagram },
+  { href: "https://www.youtube.com/@KAYHANAUDIO", label: "YouTube", icon: FaYoutube },
+];
+
+const FooterColumn = ({ title, links }: { title: string; links: LinkItem[] }) => (
+  <div>
+    <h3 className="text-sm font-semibold text-white">{title}</h3>
+    <ul className="mt-4 space-y-2.5">
+      {links.map((item) => (
+        <li key={item.link}>
+          <Link href={item.link} className="text-sm text-kayhan-silver transition hover:text-white">
+            {item.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 const ShopFooter: React.FC = () => {
-  const companyLinks: LinkItem[] = [
-    { name: "About Us", link: "/about" },
-    // { name: "Shop", link: "#" },
-    { name: "Contact Us", link: "/contact" },
-    { name: " Customer Services", link: "/customer-services" },
-    // { name: "Affiliate Sign Up", link: "#" },
-    // { name: "Affiliate Login", link: "#" },
-    // { name: "Become Our Authorised Wholesaler", link: "https://wholesale-kayhanaudio.com.au/" },
-  ];
-
-  const policyLinks: LinkItem[] = [
-    { name: "Terms & Conditions", link: "/term-condtion" },
-    { name: "Privacy Policy", link: "/privacy-policy" },
-    { name: "Return Policy", link: "/return-policy" },
-    { name: "Shipping & Delivery", link: "/shipping-policy" },
-    { name: "Cancellation & Refunds", link: "cancellation-refunds" },
-    { name: "Report an Issue", link: "/report-issue" },
-    { name: "Request a Product", link: "/request-a-product" },
-  ];
-
   return (
-    <footer className="bg-gray-900 overflow-hidden text-white py-10">
-      {/* Newsletter Section */}
-      <div className="w-11/12 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-center text-center md:text-left">
-        <div className="md:col-span-2">
-          <h4 className="text-2xl font-semibold">Join Our Newsletter</h4>
-          <p className="text-gray-400 text-sm mt-2">
-            Get exclusive offers & updates directly in your inbox.
+    <footer className="bg-kayhan-ink pb-20 text-white md:pb-0">
+      {/* Help strip */}
+      <div className="border-b border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div>
+            <p className="text-lg font-semibold">Questions about an order or product?</p>
+            <p className="mt-1 text-sm text-kayhan-silver">Our trade team is happy to help with fitment, stock and orders.</p>
+          </div>
+          <a
+            href="mailto:sales@kayhanaudio.com.au"
+            className="inline-flex items-center gap-2 self-start rounded-lg bg-kayhan-red px-5 py-3 text-sm font-semibold transition hover:bg-kayhan-red-dark sm:self-auto"
+          >
+            <Mail className="h-4 w-4" aria-hidden /> sales@kayhanaudio.com.au
+          </a>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr] lg:px-8">
+        <div>
+          <Link href="/" className="inline-block" aria-label="Kayhan Audio home">
+            <Image src="/logo.webp" height={75} width={120} alt="Kayhan Audio" className="h-auto w-[110px]" />
+          </Link>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-kayhan-silver">
+            Kayhan Audio is one of the fastest growing manufacturers and developers of car entertainment products.
+            Founded in Germany in 1997.
           </p>
-        </div>
-        <div className="flex flex-col md:flex-row items-center gap-3 w-full">
-          <input
-            type="email"
-            placeholder="Enter your email"
-            className="w-full md:w-auto px-4 py-2 rounded-md text-gray-700 outline-none"
-          />
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md">
-            Subscribe
-          </button>
-        </div>
-      </div>
-
-      {/* Footer Main Content */}
-      <div className="w-11/12 max-w-6xl mx-auto mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Logo & Payments */}
-        <div className="text-center md:text-left">
-         <Link className="w-[150px] block mx-auto sm:mx-0" href="/">
-         <Image
-            src="/logo.jpg"
-            height={80}
-            width={120}
-            alt="Company Logo"
-            className="mx-auto md:mx-0"
-          /></Link>
-          <p className="text-sm text-gray-400 mt-3">Follow us for latest offers</p>
-          <div className="flex justify-center md:justify-start gap-3 mt-3 text-xl">
-          <div className="flex justify-center md:justify-start gap-4 text-xl mt-1">
-            <Link
-              href="https://www.facebook.com/KayhanAudio/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaFacebook className="text-blue-500 hover:scale-110 transition-transform cursor-pointer" />
-            </Link>
-
-            <Link href="https://x.com/AudioKayhan" target="blank">
-              <FaTwitter className="text-blue-400 hover:scale-110 transition-transform" />
-            </Link>
-            <Link href="https://www.instagram.com/kayhanaudio/" target="_blank">
-              <FaInstagram className="text-pink-500 hover:scale-110 transition-transform" />
-            </Link>
-            <Link href="https://www.youtube.com/@KAYHANAUDIO" target="_blank">
-              <FaYoutube className="text-red-500 hover:scale-110 transition-transform" />
-            </Link>
-            {/* <Link href="#">
-            <FaLinkedin className="text-blue-700 hover:scale-110 transition-transform" />
-          </Link> */}
-          </div>
-          </div>
-        </div>
-
-        {/* Company Links */}
-        <div className="grid grid-cols-2 gap-5">
-          <div>
-            <h5 className="font-semibold">Company</h5>
-            {companyLinks.map((item, index) => (
-              <Link key={index} href={item.link} className="block text-sm text-gray-400 hover:text-white">
-                {item.name}
-              </Link>
+          <div className="mt-5 flex gap-2">
+            {SOCIAL.map(({ href, label, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Kayhan Audio on ${label}`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-kayhan-silver transition hover:bg-kayhan-red hover:text-white"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
             ))}
           </div>
-          <div>
-            <h5 className="font-semibold">Policies</h5>
-            {policyLinks.map((item, index) => (
-              <Link key={index} href={item.link} className="block text-sm text-gray-400 hover:text-white">
-                {item.name}
-              </Link>
-            ))}
-          </div>
-
         </div>
 
-        {/* Social Media */}
-        <div className="text-center md:text-left">
-          <h5 className="font-semibold">ABOUT US</h5>
-          <p className="text-sm text-gray-400">Kayhan Audio is one of the fastest growing leading manufacturer and developer of car entertainment products. Founded in Germany in 1997.</p>
-          {/* <p className="text-sm text-gray-400">100% Safe and secure payments</p> */}
-          <div className="flex justify-center md:justify-start gap-4 text-xl mt-3">
-            {/* <Link
-              href="https://www.facebook.com/KayhanAudio/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaFacebook className="text-blue-500 hover:scale-110 transition-transform cursor-pointer" />
-            </Link>
-
-            <Link href="https://x.com/AudioKayhan" target="blank">
-              <FaTwitter className="text-blue-400 hover:scale-110 transition-transform" />
-            </Link>
-            <Link href="https://www.instagram.com/kayhanaudio/" target="_blank">
-              <FaInstagram className="text-pink-500 hover:scale-110 transition-transform" />
-            </Link>
-            <Link href="https://www.youtube.com/@KAYHANAUDIO" target="_blank">
-              <FaYoutube className="text-red-500 hover:scale-110 transition-transform" />
-            </Link> */}
-            {/* <Link href="#">
-            <FaLinkedin className="text-blue-700 hover:scale-110 transition-transform" />
-          </Link> */}
-          </div>
-        </div>
+        <FooterColumn title="Your account" links={ACCOUNT_LINKS} />
+        <FooterColumn title="Company" links={COMPANY_LINKS} />
+        <FooterColumn title="Policies" links={POLICY_LINKS} />
       </div>
 
-      {/* Copyright */}
-      <div className="text-center pb-6 md:pb-0 text-gray-500 text-sm mt-10 border-t border-gray-700 pt-4">
-      <p>  &copy; {new Date().getFullYear()} Kayhan Audio. All rights reserved.</p>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-kayhan-silver/70 sm:px-6 lg:px-8">
+          &copy; {new Date().getFullYear()} Kayhan Audio. All rights reserved.
+        </p>
       </div>
     </footer>
   );

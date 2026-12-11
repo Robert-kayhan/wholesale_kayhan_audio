@@ -21,9 +21,9 @@ const DateRange = ({ onSelect }) => {
 
   return (
     <div className="mb-4">
-      <label className="text-gray-700 font-semibold mr-2">Select Date Range:</label>
+      <label className="mr-2 text-sm font-medium text-gray-600">Date range</label>
       <select
-        className="p-2 border rounded-lg bg-white text-gray-700"
+        className="h-10 rounded-lg border border-kayhan-line bg-white px-3 text-sm text-kayhan-ink focus:border-kayhan-red focus:outline-none focus:ring-2 focus:ring-kayhan-red/20"
         value={selectedRange}
         onChange={handleChange}
       >
@@ -39,13 +39,13 @@ const DateRange = ({ onSelect }) => {
         <div className="mt-4 flex gap-4">
           <input
             type="date"
-            className="p-2 border rounded-lg bg-white text-gray-700"
+            className="h-10 rounded-lg border border-kayhan-line bg-white px-3 text-sm text-kayhan-ink focus:border-kayhan-red focus:outline-none focus:ring-2 focus:ring-kayhan-red/20"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
           <input
             type="date"
-            className="p-2 border rounded-lg bg-white text-gray-700"
+            className="h-10 rounded-lg border border-kayhan-line bg-white px-3 text-sm text-kayhan-ink focus:border-kayhan-red focus:outline-none focus:ring-2 focus:ring-kayhan-red/20"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />

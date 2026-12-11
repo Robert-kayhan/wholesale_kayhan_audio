@@ -108,7 +108,7 @@ const Dashboard = () => {
       {/* User Sales Table */}
       <div className="mt-10 bg-white p-6 rounded-lg shadow">
         <h3 className="text-2xl font-semibold mb-4">Users</h3>
-        <table className="w-full border-collapse border border-gray-200 text-left">
+        <table className="w-full border-collapse border border-kayhan-line text-left">
           <thead>
             <tr className="bg-gray-100">
               <th className="border p-3">User</th>
@@ -128,7 +128,7 @@ const Dashboard = () => {
       <div className="mt-10 bg-white p-6 rounded-lg shadow">
         <h3 className="text-2xl font-semibold mb-4">Recent Orders</h3>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse border border-gray-200 text-left">
+          <table className="w-full border-collapse border border-kayhan-line text-left">
             <thead>
               <tr className="bg-gray-100">
                 <th className="border p-3">Order ID</th>

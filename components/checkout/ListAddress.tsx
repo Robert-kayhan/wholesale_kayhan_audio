@@ -46,7 +46,7 @@ const ListAddress = ({
           <h1 className="text-xl my-4 font-semibold">Select Billing Address</h1>
           <button
             onClick={() => {setIsOpen(!isOpen);setBillingAddress({})}}
-            className="ml-2 text-blue-500 text-sm"
+            className="ml-2 text-kayhan-red text-sm"
           >
             + Add Address
           </button>
@@ -68,7 +68,7 @@ const ListAddress = ({
             className="p-2 rounded shadow-sm bg-gray-50 text-xs mt-2s"
           >
             <div className="bg-gray-50 p-2">
-              <div className="flex items-center justify-between border-b-2 border-gray-300 p-4">
+              <div className="flex items-center justify-between border-b-2 border-kayhan-line p-4">
                 <div
                   onClick={() => {
                     setShippingPrice(0);
@@ -82,7 +82,7 @@ const ListAddress = ({
                     name="address"
                     checked={selectedAddress.id === address.id}
                     // onChange={() => setSelectedAddress(address)}
-                    className="accent-blue-600 mx-3"
+                    className="accent-kayhan-red mx-3"
                   />
                   <h2 className="font-light text-lg">
                     <span className="font-bold mr-2">
@@ -131,7 +131,7 @@ const ListAddress = ({
                 </p>
                 <button
                   onClick={() => setIsOpen(true)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition"
+                  className="bg-kayhan-red text-white px-4 py-2 rounded-lg hover:bg-kayhan-red-dark font-semibold transition"
                 >
                   + Add Address
                 </button>

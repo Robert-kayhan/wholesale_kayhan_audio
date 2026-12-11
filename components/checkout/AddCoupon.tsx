@@ -24,7 +24,7 @@ const AddCoupon = ({applyCouponF, isOpen, setIsOpen, couponCode, setCouponCode }
               setCouponCode(e.target.value);
             }}
             type="text"
-            className="w-full border-2 border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-black"
+            className="w-full border-2 border-kayhan-line rounded-lg px-4 py-2 focus:outline-none focus:border-black"
             placeholder="Enter coupon code"
           />
 

@@ -14,6 +14,18 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Kayhan Audio brand palette (taken from the logo)
+        kayhan: {
+          // Matches the Kayhan Audio retail site (kayhanaudio.com.au)
+          ink: "#141414", // headings / dark surfaces
+          "ink-soft": "#2A2A2A",
+          red: "#D7261E", // primary red
+          "red-dark": "#B91F18", // red hover
+          silver: "#C9C2B8", // muted text on dark
+          mist: "#F5EFE7", // page background (warm beige)
+          cream: "#FBF8F4", // light panels on beige
+          line: "#E7DED2", // warm borders
+        },
         background: "var(--background)",
         foreground: "var(--foreground)",
         blue_flip : "#2874f0",

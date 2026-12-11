@@ -107,7 +107,7 @@ const Variations = ({ variationData, setVariation, variation, errors }) => {
               )}
               <button
                 onClick={() => toggleCategoryVisibility(row.id)}
-                className="flex items-center justify-between w-full px-4 py-2 text-lg font-medium text-black bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-700 transition-all duration-300"
+                className="flex items-center justify-between w-full px-4 py-2 text-lg font-medium text-black bg-white border border-kayhan-line rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-700 transition-all duration-300"
               >
                 <span>
                   {row.name.charAt(0).toUpperCase() + row.name.slice(1)}
@@ -159,7 +159,7 @@ const Variations = ({ variationData, setVariation, variation, errors }) => {
                 )}
                 <button
                   onClick={() => toggleCategoryVisibility(row.id)}
-                  className="flex items-center justify-between w-full px-4 py-2 text-lg font-medium text-black bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-700 transition-all duration-300"
+                  className="flex items-center justify-between w-full px-4 py-2 text-lg font-medium text-black bg-white border border-kayhan-line rounded-lg shadow-sm hover:bg-blue-50 hover:text-blue-700 transition-all duration-300"
                 >
                   <span>
                     {row.name.charAt(0).toUpperCase() + row.name.slice(1)}

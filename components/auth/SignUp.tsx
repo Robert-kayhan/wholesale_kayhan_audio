@@ -41,7 +41,7 @@ const SignUp: React.FC = () => {
       // divClass : "w-1/2 inline-block p-1",
       // labelClass : "",
       // fieldClass : " w-full mt-1 border rounded border-gray-400"
-      // fieldClass : " w-full mt-1 border rounded border-gray-200 p-1"
+      // fieldClass : " w-full mt-1 border rounded border-kayhan-line p-1"
     },
     {
       name: "last_name",
@@ -51,7 +51,7 @@ const SignUp: React.FC = () => {
       // divClass : "w-1/2 inline-block p-1",
       // labelClass : "",
       // fieldClass : " w-full mt-1 border rounded border-gray-400"
-      // fieldClass : " w-full mt-1 border rounded border-gray-200 p-1"
+      // fieldClass : " w-full mt-1 border rounded border-kayhan-line p-1"
     },
     {
       name: "email",
@@ -62,7 +62,7 @@ const SignUp: React.FC = () => {
 
       // labelClass : "",
       // fieldClass : " w-full mt-1 border rounded border-gray-400"
-      // fieldClass : " w-full mt-1 border rounded border-gray-200 p-1"
+      // fieldClass : " w-full mt-1 border rounded border-kayhan-line p-1"
     },
 
     {
@@ -70,7 +70,7 @@ const SignUp: React.FC = () => {
       label: "phone number",
       type: "number",
       // divClass : "w-1/2 inline-block p-1",
-      // fieldClass : " w-full mt-1 border rounded border-gray-200 p-1"
+      // fieldClass : " w-full mt-1 border rounded border-kayhan-line p-1"
     },
     {
       name: "country",

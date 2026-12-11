@@ -38,6 +38,8 @@ const WhatsappIcon = dynamic(() =>
 
 import { ClipboardIcon } from "@heroicons/react/24/outline";
 import ImageGallery from "./ImageGallary";
+import Link from "next/link";
+import { formatAud, priceBreakdown } from "@/components/home/HomeUI";
 import AddOn from "./AddOn";
 import ImageGalleryMobile from "./ImageGallaryMobile";
 import { ChevronUpIcon, Share2 } from "lucide-react";
@@ -186,151 +188,164 @@ const Detail = () => {
     if (slug) list();
   }, [slug, dispatch]);
 
+  const p: any = product;
+  const inStock = p.in_stock == IN_STOCK;
+  const price =
+    Number(p.wholesale_price) > 0
+      ? new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(Number(p.wholesale_price))
+      : null;
+  const manualUrl = p.user_manual
+    ? String(p.user_manual).includes("http")
+      ? p.user_manual
+      : `${process.env.NEXT_PUBLIC_S3_IMG_URL}${p.user_manual}`
+    : null;
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  const pb = priceBreakdown(p);
+
   return apiHit ? (
-    <div>
-      <div className="grid container mx-auto md:grid-cols-7 grid-cols-1 lg:gap-3  ">
-        <div className="md:col-span-3">
-          <ImageGallery
-            product={product}
-            handleCart={handleCart}
-            images={(product as any).images}
-          />
+    <div className="bg-kayhan-mist">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-gray-500">
+          <Link href="/" className="hover:text-kayhan-ink">Home</Link>
+          <span aria-hidden>›</span>
+          <Link href="/products" className="hover:text-kayhan-ink">Products</Link>
+          <span aria-hidden>›</span>
+          <span className="line-clamp-1 font-semibold text-kayhan-ink">{p.name}</span>
+        </nav>
+      <div className="rounded-2xl bg-white p-4 ring-1 ring-kayhan-line sm:p-8">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+        <div>
+          <ImageGallery product={product} handleCart={handleCart} images={p.images} />
+          {p.images.length > 0 && <ImageGalleryMobile images={p.images} />}
         </div>
 
-        {(product as any).images.length > 0 && (
-          <ImageGalleryMobile images={(product as any).images} />
-        )}
-
-        <div className="md:col-span-4 lg:ps-6 lg:ms-2 pt-6 space-y-4 lg:mt-0 w-full px-5">
-          <h1 className="text-xl sm:text-3xl lg:w-10/1 font-bold font-serif text-gray-800">
-            {(product as any).name}
-          </h1>
-          <p className="text-2xl text-green-500 font-semibold">
-            {" "}
-            {(product as any).wholesale_price !== 0
-              ? "$ "+(product as any).wholesale_price
-              : "--"}
-          </p>
-          <div className="flex flex-row gap-2 dark:text-black">
-            <p className="flex items-center gap-2 cursor-pointer  ">
-              <HeartIcon className="h-5" /> Add to wishlist
-            </p>
-
-            <button
-              onClick={() => setIsSharePopupOpen(true)}
-              className="flex items-center gap-2      bg-gry-400 my-3 transition"
-            >
-              <Share2 size={20} />
-              <span>Share</span>
-            </button>
+        <div className="space-y-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!inStock && (
+                <span className="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700">Out of stock</span>
+              )}
+              {p.sku && <span className="text-xs text-gray-500">SKU: <span className="font-medium text-kayhan-ink">{p.sku}</span></span>}
+            </div>
+            <h1 className="mt-3 text-2xl font-bold leading-tight tracking-tight text-kayhan-ink sm:text-3xl">{p.name}</h1>
           </div>
-          {variationData.length > 0 && (
-            <div>
-              <Variations
-                errors={errors}
-                setVariation={setVariation}
-                variation={variation}
-                variationData={variationData}
-              />
-            </div>
-          )}
-          {extras?.length > 0 && (
-            <div className="mt-1 border-y-">
-              <AddOn setAddOns={setAddOns} addOns={addOns} extras={extras} />
-            </div>
-          )}{" "}
-          <div className="mt-6 flex   items-center  lg:gap-4 gap-2">
-            {/* Add to Cart Button */}
-            {(product as any).in_stock == IN_STOCK ? (
-              <>
-                <div className="flex w-fit items-center border rounded-lg  ">
-                  <button
-                    onClick={decreaseQuantity}
-                    className=" md:h-12 h-9  w-9 text-black text-2xl font-bold flex items-center justify-center "
-                  >
-                    &#8722;
-                  </button>
 
-                  <span className="md:w-12 w-9 md:h-12 h-9 bg-gray-100 flex items-center justify-center text-2xl font-bold text-gray-900 tracking-wide shadow-inner">
-                    {addToData?.quantity}
-                  </span>
-
-                  <button
-                    onClick={increaseQuantity}
-                    className=" md:h-12 h-9 w-9 text-gray-900 "
-                  >
-                    &#43;
-                  </button>
+          <div className="rounded-xl bg-kayhan-mist p-4">
+            {price ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-gray-500">Trade price</p>
+                  <p className="mt-0.5 text-3xl font-bold text-kayhan-ink">{price}</p>
                 </div>
-                <button
-                  onClick={() => handleCart(false)}
-                  className="items-center flex gap-2 px-5 md:mt-o md:h-12 h-9  md:text-md text-sm  bg-amazon_blue text-white  rounded-md shadow-lg hover:bg-gradient-to-l transition-all duration-300 transform hover:scale-105 focus:outline-none"
-                >
-                  <GiShoppingCart className="text-lg" />
-                  Add to Cart
-                </button>
-                <button
-                  onClick={() => handleCart(true)}
-                  className="items-center flex gap-2 px-5 md:mt-o md:h-12 h-9  md:text-md text-sm md:hidden   bg-amazon_light text-white  rounded-md shadow-lg hover:bg-gradient-to-l transition-all duration-300 transform hover:scale-105 focus:outline-none"
-                >
-                  <GiShoppingCart className="text-lg" />
-                  Buy Now
-                </button>
-              </>
+                {pb.retail !== null && (
+                  <div>
+                    <p className="text-xs uppercase tracking-wide text-gray-500">Retail (RRP)</p>
+                    <p className="mt-1.5 text-xl font-semibold text-gray-700">{formatAud(pb.retail)}</p>
+                  </div>
+                )}
+                {pb.profit !== null && (
+                  <div className="col-span-2 rounded-lg bg-white px-3 py-2 ring-1 ring-kayhan-line sm:col-span-1">
+                    <p className="text-xs uppercase tracking-wide text-gray-500">Your profit</p>
+                    <p className="mt-0.5 text-xl font-bold text-kayhan-ink">
+                      {formatAud(pb.profit)}
+                      {pb.margin !== null && <span className="ml-1.5 text-sm font-medium text-gray-500">({pb.margin}%)</span>}
+                    </p>
+                  </div>
+                )}
+              </div>
             ) : (
-              <button className="items-center flex gap-2 px-5 md:mt-o md:h-12 h-9  md:text-md text-sm  bg-red-400 text-white  rounded-md shadow-lg hover:bg-gradient-to-l transition-all duration-300 transform hover:scale-105 focus:outline-none">
-                Out of Stock
-              </button>
+              <p className="mt-1 text-sm text-gray-600">
+                Pricing on request.{" "}
+                <a href="mailto:sales@kayhanaudio.com.au" className="font-semibold text-kayhan-red hover:underline">Contact our trade team</a>
+              </p>
             )}
           </div>
-        </div>
-      </div>
 
-      <div>
-        {isSharePopupOpen && (
-          <div className="fixed inset-0 bg-black z-[900] bg-opacity-50 flex justify-center items-center">
-            <div className="bg-white p-6 rounded-lg shadow-lg relative">
-              <button
-                onClick={() => setIsSharePopupOpen(false)}
-                className="absolute top-2 right-2 text-gray-600 hover:text-gray-800"
-              >
-                ✖
-              </button>
-              <h3 className="text-lg font-bold mb-4">Share this Product</h3>
-              <div className="flex gap-4">
-                <button className="bg-blue-600 text-white p-2 rounded-full">
-                  <FacebookIcon size={32} round />
+          {variationData.length > 0 && (
+            <Variations errors={errors} setVariation={setVariation} variation={variation} variationData={variationData} />
+          )}
+          {extras?.length > 0 && <AddOn setAddOns={setAddOns} addOns={addOns} extras={extras} />}
+
+          {inStock ? (
+            <div className="flex flex-wrap items-stretch gap-3">
+              <div className="flex h-12 items-center rounded-lg border border-kayhan-line bg-white" role="group" aria-label="Quantity">
+                <button type="button" onClick={decreaseQuantity} aria-label="Decrease quantity" className="flex h-full w-11 items-center justify-center text-xl text-kayhan-ink hover:bg-kayhan-mist disabled:opacity-40" disabled={addToData?.quantity <= 1}>
+                  &#8722;
                 </button>
-                <button className="bg-blue-400 text-white p-2 rounded-full">
-                  <TwitterIcon size={32} round />
-                </button>
-                <button className="bg-green-500 text-white p-2 rounded-full">
-                  <WhatsappIcon size={32} round />
-                </button>
-                <button
-                  onClick={copyLinkToClipboard}
-                  className="flex items-center gap-3 py-2 px-6 bg-gray-300 rounded-full hover:bg-gray-400 transition"
-                >
-                  <ClipboardIcon className="h-5" />
-                  {isLinkCopied ? "Link Copied!" : "Copy Link"}
+                <span className="w-10 text-center text-lg font-semibold text-kayhan-ink" aria-live="polite">{addToData?.quantity}</span>
+                <button type="button" onClick={increaseQuantity} aria-label="Increase quantity" className="flex h-full w-11 items-center justify-center text-xl text-kayhan-ink hover:bg-kayhan-mist">
+                  &#43;
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => handleCart(false)}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-kayhan-ink px-6 font-semibold text-white transition hover:bg-black sm:flex-none"
+              >
+                <GiShoppingCart className="text-lg" aria-hidden /> Add to cart
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCart(true)}
+                className="flex h-12 flex-1 items-center justify-center rounded-lg bg-kayhan-red px-6 font-semibold text-white transition hover:bg-kayhan-red-dark sm:flex-none"
+              >
+                Buy now
+              </button>
             </div>
+          ) : (
+            <div className="rounded-lg border border-kayhan-line p-4 text-sm text-gray-700">
+              This item is currently out of stock.{" "}
+              <a href="mailto:sales@kayhanaudio.com.au" className="font-semibold text-kayhan-red hover:underline">Ask about availability</a>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-kayhan-line pt-5 text-sm">
+            {manualUrl && (
+              <a href={manualUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-kayhan-ink hover:text-kayhan-red">
+                <ClipboardIcon className="h-4 w-4" aria-hidden /> User manual
+              </a>
+            )}
+            <button type="button" onClick={() => setIsSharePopupOpen(true)} className="inline-flex items-center gap-2 font-medium text-kayhan-ink hover:text-kayhan-red">
+              <Share2 className="h-4 w-4" aria-hidden /> Share
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
-      <Suspense fallback={<div>Loading...</div>}>
-        <div className="relative w-full    mt-10">
+      {isSharePopupOpen && (
+        <div className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/50 p-4" onClick={() => setIsSharePopupOpen(false)}>
+          <div role="dialog" aria-label="Share this product" className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={() => setIsSharePopupOpen(false)} aria-label="Close" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-kayhan-mist">
+              ✕
+            </button>
+            <h3 className="text-lg font-semibold text-kayhan-ink">Share this product</h3>
+            <div className="mt-5 flex items-center gap-3">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">
+                <FacebookIcon size={40} round />
+              </a>
+              <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(p.name ?? "")}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X">
+                <TwitterIcon size={40} round />
+              </a>
+              <a href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${p.name ?? ""} ${pageUrl}`)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">
+                <WhatsappIcon size={40} round />
+              </a>
+            </div>
+            <button type="button" onClick={copyLinkToClipboard} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-kayhan-line text-sm font-semibold text-kayhan-ink hover:bg-kayhan-mist">
+              <ClipboardIcon className="h-4 w-4" aria-hidden />
+              {isLinkCopied ? "Link copied" : "Copy link"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Suspense fallback={null}>
+        <div className="mt-12 border-t border-kayhan-line pt-8">
           <TabComponent no_title={true} tabs={tabDataa} />
         </div>
-        <div>
-          <p className="text-black my-3">
-            <span className="font-bold">SKU:</span> {(product as any)?.sku}{" "}
-          </p>
-        </div>
-        <RelatedProduct title="Related Products" data={relatedProduct} />
       </Suspense>
+      </div>
+      </div>
+      <RelatedProduct eyebrow="You may also need" title="Related products" data={relatedProduct} />
     </div>
   ) : (
     <ProductDetailSkeleton />

@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/store/axiosInstance";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import { FormData, listResponse } from "@/helpers/interfaces";
 
  
@@ -17,7 +17,7 @@ import { FormData, listResponse } from "@/helpers/interfaces";
         return res.data;
       } catch (error: any) {
         console.error(error.response?.data || error.message);
-        dispatch(registerError(error.response?.data));
+        dispatch(registerError(toErrorPayload(error)));
   
         return rejectWithValue(
           error.response?.data ?? {

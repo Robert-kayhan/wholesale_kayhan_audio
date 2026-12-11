@@ -101,20 +101,20 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="h-full bg-gray-100 text-black p-4 sm:p-6">
-      <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-        Dashboard Overview
-      </h2>
-      <p className="text-gray-600 mt-2 text-sm sm:text-base">
-        Manage your account, orders, and settings.
-      </p>
+    <div className="text-kayhan-ink">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Dashboard</h1>
+      <p className="mt-1 text-sm text-gray-600">An overview of your trade account and orders.</p>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mt-6">
        
-        <InfoDashboardCard title={"Total Orders"} value={statData?.totalOrders || 0} icon={ <FaClipboardList className="text-blue-500" />} />
-        <InfoDashboardCard title={"Total Purchase Value"} value={statData?.totalSales || 0} icon={ <FaCreditCard className="text-yellow-500" />} />
-        <InfoDashboardCard title={"Pending Orders"} value={statData?.pendingOrder || 0} icon={ <FaShoppingCart className="text-red-500" />} />
+        <InfoDashboardCard title="Total orders" value={(statData?.totalOrders || 0).toLocaleString("en-AU")} icon={<FaClipboardList />} />
+        <InfoDashboardCard
+          title="Total purchase value"
+          value={new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(Number(statData?.totalSales) || 0)}
+          icon={<FaCreditCard />}
+        />
+        <InfoDashboardCard title="Pending orders" value={(statData?.pendingOrder || 0).toLocaleString("en-AU")} icon={<FaShoppingCart />} />
   
       </div>
 
@@ -148,9 +148,9 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Chart */}
-      <div className="mt-8 bg-white p-4 sm:p-6 rounded-lg shadow">
-        <h3 className="text-lg sm:text-xl font-semibold mb-4">
-          {salesData[selectedSales].title}
+      <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-kayhan-line sm:p-6">
+        <h3 className="mb-4 text-lg font-semibold">
+          Your purchases
         </h3>
         <DateRange onSelect={onSelect} />
         {/* <Chart
@@ -168,7 +168,7 @@ const Dashboard: React.FC = () => {
           Recent Orders
         </h3>
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse border border-gray-200 text-left text-sm sm:text-base">
+          <table className="w-full border-collapse border border-kayhan-line text-left text-sm sm:text-base">
             <thead>
               <tr className="bg-gray-100">
                 <th className="border p-3">Order ID</th>

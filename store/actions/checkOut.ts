@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/store/axiosInstance";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import { FormData, listResponse } from "@/helpers/interfaces";
 import { loadCart } from "../slices/cartSlice";
 import { Images } from "lucide-react";
@@ -16,7 +16,7 @@ export const getShipping = createAsyncThunk<listResponse, FormData>(
         }
         return res.data;
       } catch (error: any) {
-        dispatch(registerError(error));
+        dispatch(registerError(toErrorPayload(error)));
         return rejectWithValue(error);
       }
     }
@@ -32,7 +32,7 @@ export const getShipping = createAsyncThunk<listResponse, FormData>(
         }
         return res.data;
       } catch (error: any) {
-        dispatch(registerError(error));
+        dispatch(registerError(toErrorPayload(error)));
         return rejectWithValue(error);
       }
     }

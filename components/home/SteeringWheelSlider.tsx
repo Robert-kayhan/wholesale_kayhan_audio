@@ -25,13 +25,10 @@ const SteeringWheelSlider = () => {
       autoplaySpeed: 3000,
       arrows: true,
       afterChange: (current) => setActiveSlide(current),
-      customPaging: () => (
-        <div className="w-3 h-3 bg-white opacity-75 rounded-full transition-all duration-300 hover:opacity-100"></div>
-      ),
     }), [])
 
   return (
-    <div className="w-full max-w-2xl mx-auto relative">
+    <div className="relative mx-auto w-full">
       <Slider {...settings}>
         {images.map((img, index) => (
           <div key={index} className="relative">
@@ -39,8 +36,8 @@ const SteeringWheelSlider = () => {
             height={500}
             width={600}
               src={img}
-              alt={`Steering Wheel ${index + 1}`}
-              className="w-full h-auto object-cover rounded-lg shadow-lg"
+              alt={`Custom steering wheel ${index + 1}`}
+              className="h-auto w-full object-cover"
             />
           </div>
         ))}
@@ -63,7 +60,7 @@ const SteeringWheelSlider = () => {
           opacity: 0.75;
         }
         .slick-dots li.slick-active button:before {
-          color: #fff !important;
+          color: #D7261E !important;
           opacity: 1;
         }
       `}</style>

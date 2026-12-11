@@ -34,6 +34,21 @@ const initialState: AuthState = {
   globalErrorAlert: { success: false, message: "" },
 };
 
+/**
+ * Turns whatever a failed request threw into a plain { success, message } for registerError.
+ * Handles API bodies (from store/axiosInstance), raw AxiosErrors (direct axios calls) and network failures.
+ */
+export const toErrorPayload = (error: any): { success: false; message: string } => {
+  const body = error?.response?.data ?? error;
+  const apiMessage =
+    typeof body?.message === "string" && body.message && body.message !== "An error occurred" ? body.message : null;
+  if (apiMessage && !error?.isAxiosError) return { success: false, message: apiMessage };
+  if (error?.isAxiosError && !error.response)
+    return { success: false, message: "Could not reach the server. Please check your connection and try again." };
+  const fromResponse = error?.response?.data?.message;
+  return { success: false, message: fromResponse || apiMessage || "Something went wrong. Please try again." };
+};
+
 export const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -65,10 +80,10 @@ export const authSlice = createSlice({
       state,
       action: PayloadAction<{ success: boolean; message: string }>
     ) => {
-      console.log("lll",action);
-      
-      toast.error(action.payload.message);
-      state.globalErrorAlert = action.payload;
+      // payload is undefined on network errors (no server response)
+      const message = action.payload?.message || "Something went wrong. Please try again.";
+      toast.error(message);
+      state.globalErrorAlert = action.payload ?? { success: false, message };
       state.registerSuccess = { success: false, message: "" };
     },
   },

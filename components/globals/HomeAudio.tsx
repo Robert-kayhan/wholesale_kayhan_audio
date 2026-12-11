@@ -1,6 +1,5 @@
 "use client"
 import React from "react";
-import carplay from "/public/carplyyy.png";
 import Image from "next/image";
 
 const HomeAudio = ({ products }) => {

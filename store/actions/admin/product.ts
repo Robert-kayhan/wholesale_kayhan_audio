@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/store/axiosInstance";
-import { registerError, registerSuccess } from "@/store/slices/authSlice";
+import { registerError, registerSuccess, toErrorPayload } from "@/store/slices/authSlice";
 import { FormData, listResponse } from "@/helpers/interfaces";
 
 // ✅ Add Product
@@ -14,7 +14,7 @@ export const addProduct = createAsyncThunk<listResponse, FormData>(
       }
       return res.data;
     } catch (error: any) {
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error);
     }
   }
@@ -33,7 +33,7 @@ export const getProduct = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -59,7 +59,7 @@ export const detailProduct = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -90,7 +90,7 @@ export const editProduct = createAsyncThunk<listResponse, FormData>(
     } catch (error: any) {
       console.log(error);
 
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error.response?.data || error.message);
     }
   }
@@ -112,7 +112,7 @@ export const deleteProduct = createAsyncThunk<listResponse, FormData>(
     } catch (error: any) {
       console.log(error);
 
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error.response?.data || error.message);
     }
   }
@@ -133,7 +133,7 @@ export const getProductForShop = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -160,7 +160,7 @@ export const ProductForShop = createAsyncThunk<listResponse, FormData>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {
@@ -184,7 +184,7 @@ export const deleteFilesApi = createAsyncThunk<listResponse, FormData>(
       }
       return res.data;
     } catch (error: any) {
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(error);
     }
   }

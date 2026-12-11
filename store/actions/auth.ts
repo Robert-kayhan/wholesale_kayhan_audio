@@ -10,9 +10,9 @@ import {
   registerError,
   registerSuccess,
   User,
+  toErrorPayload,
 } from "@/store/slices/authSlice";
 import setAuthToken from "../setAuthToken";
-import { log } from "console";
 import { AuthResponse, listResponse } from "@/helpers/interfaces";
 import { FormData } from "@/helpers/interfaces";
 import api from "../axiosInstance";
@@ -69,16 +69,16 @@ export const signIn = createAsyncThunk<AuthResponse, SignInData>(
       );
 
       if (res.data.success) {
-        Cookies.set("loggedIn", res.data?.data?.token!);
+        Cookies.set("loggedIn", res.data.data!.token);
         console.log("hh", res.data);
 
-        dispatch(loadUser(res.data.data?.user!));
+        dispatch(loadUser(res.data.data!.user));
         dispatch(registerSuccess(res.data));
       }
       return res.data;
     } catch (error: any) {
       console.log("error", error);
-      dispatch(registerError(error.response?.data));
+      // error shown inline by the page (no global toast)
 
       console.error(error.response?.data || error.message);
       return rejectWithValue(
@@ -111,17 +111,17 @@ export const signUpAction = createAsyncThunk<AuthResponse, SignUpData>(
         Cookies.set("loggedIn", (res.data as any).data.token!);
         // console.log("res.data.result",res.data.data.user);
         
-        dispatch(loadUser(res.data.data?.user!));
+        dispatch(loadUser(res.data.data!.user));
         dispatch(registerSuccess(res.data));
       } else {
-        dispatch(registerError(res.data));
+        dispatch(registerError(toErrorPayload(res.data)));
       }
 
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
       console.log(error);
-      dispatch(registerError(error.response?.data ));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(
         error.response?.data || { success: false, message: "An error occurred" }
       );
@@ -133,6 +133,11 @@ export const signUpAction = createAsyncThunk<AuthResponse, SignUpData>(
 export const myProfile = createAsyncThunk<AuthResponse>(
   "user/load",
   async (_, { dispatch, rejectWithValue }) => {
+    // Signed out: nothing to load, and asking the API would just return 401.
+    if (!Cookies.get("loggedIn")) {
+      dispatch(loadUserError({ message: "" }));
+      return rejectWithValue({ success: false, message: "Not signed in" });
+    }
     try {
       const config = {
         headers: {
@@ -147,7 +152,7 @@ export const myProfile = createAsyncThunk<AuthResponse>(
       );
 
       if (res.data.success) {
-        dispatch(loadUser(res.data.data?.user!));
+        dispatch(loadUser(res.data.data!.user));
       }
 
       console.log(res.data.data?.user);
@@ -197,7 +202,7 @@ export const sendOtp  = createAsyncThunk<listResponse, FormData>(
     } catch (error: any) {
       console.log("gg",error);
       
-      dispatch(registerError(error));
+      // error shown inline by the page (no global toast)
       return rejectWithValue(error);
     }
   }
@@ -215,7 +220,7 @@ export const sendOtp  = createAsyncThunk<listResponse, FormData>(
       } catch (error: any) {
         console.log("gg",error);
         
-        dispatch(registerError(error));
+        // error shown inline by the page (no global toast)
         return rejectWithValue(error);
       }
     }
@@ -233,7 +238,7 @@ export const sendOtp  = createAsyncThunk<listResponse, FormData>(
 
           console.log("res.data)");
           Cookies.set("loggedIn", (res.data as any).data.token!);
-          dispatch(loadUser(res.data.data?.user!));
+          dispatch(loadUser(res.data.data!.user));
           dispatch(registerSuccess(res.data));
           // dispatch(registerSuccess(res.data));
         }
@@ -241,7 +246,7 @@ export const sendOtp  = createAsyncThunk<listResponse, FormData>(
       } catch (error: any) {
  
         
-        dispatch(registerError(error));
+        // error shown inline by the page (no global toast)
         return rejectWithValue(error);
       }
     }
@@ -265,13 +270,13 @@ export const vverifyOtp = createAsyncThunk<AuthResponse, any>(
         console.log(res.data);
        
       } else {
-        dispatch(registerError(res.data));
+        dispatch(registerError(toErrorPayload(res.data)));
       }
 
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error));
+      dispatch(registerError(toErrorPayload(error)));
       return rejectWithValue(
         error.response?.data || { success: false, message: "An error occurred" }
       );
@@ -300,14 +305,14 @@ export const wholeSalesignUpAction = createAsyncThunk<AuthResponse, any>(
         
         dispatch(registerSuccess(res.data));
       } else {
-        dispatch(registerError(res.data));
+        // error shown inline by the page (no global toast)
       }
 
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
       console.log(error);
-      dispatch(registerError(error.response?.data ));
+      // error shown inline by the page (no global toast)
       return rejectWithValue(
         error.response?.data || { success: false, message: "An error occurred" }
       );
@@ -325,7 +330,7 @@ export const getuserList = createAsyncThunk<listResponse, string>(
       return res.data;
     } catch (error: any) {
       console.error(error.response?.data || error.message);
-      dispatch(registerError(error.response?.data));
+      dispatch(registerError(toErrorPayload(error)));
 
       return rejectWithValue(
         error.response?.data ?? {

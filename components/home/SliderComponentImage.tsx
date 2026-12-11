@@ -100,7 +100,7 @@ const SliderComponentImages: React.FC = () => {
         {slides.map((slide, index) => (
           <div key={index} className="relative w-full h-[320px] sm:h-[585px] md:h-[750px] lg:h-[810px] ">
           <Image
-          priority={index === 0}
+          preload={index === 0}
             quality={100}
             width={1000}
             height={600}

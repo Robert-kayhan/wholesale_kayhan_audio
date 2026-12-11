@@ -1,103 +1,112 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowBigRightDashIcon } from "lucide-react";
+import Link from "next/link";
 import { useDispatch } from "react-redux";
+import { ImageOff } from "lucide-react";
 import { AppDispatch } from "@/store/store";
 import { getAccessoriesProduct } from "@/store/actions/home";
-import Link from "next/link";
-import AccSkeletonCard from "@/components/skeleton/AccessroisSkelton"
+import { Container, SectionHeader, TextLink, productImage } from "./HomeUI";
+
+// API keys -> card titles. "category" groups link to /products?category=, others to /products/<slug>.
+const GROUPS = [
+  { key: "acessories", title: "Accessories", type: "category" },
+  { key: "batteries", title: "Car batteries", type: "category" },
+  { key: "wiring_harness", title: "ISO wiring harnesses", type: "sub-category" },
+  { key: "frames_and_fascia", title: "Frames & fascias", type: "sub-category" },
+] as const;
+
+// Tidy display names by category slug (the API's own names use apostrophes like "Frame's & Fascia's").
+const NAME_BY_SLUG: Record<string, string> = {
+  accessories: "Accessories",
+  "wiring-harness-iso": "ISO wiring harnesses",
+  "frames-fascias": "Frames & fascias",
+};
+
 const Accessories = () => {
-  const [data, setData] = useState<any>({});
-  const [apiHit, setApiHit] = useState(false);
-
   const dispatch = useDispatch<AppDispatch>();
-
-  const list = async () => {
-    try {
-      const res = await dispatch(getAccessoriesProduct({})).unwrap();
-
-      if (res.success) {
-        setApiHit(true);
- 
-        setData(res.data.result);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  const [data, setData] = useState<Record<string, { data?: any[]; detail?: any }> | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    list();
-  }, []);
+    dispatch(getAccessoriesProduct({}))
+      .unwrap()
+      .then((res: any) => (res?.success ? setData(res.data.result) : setFailed(true)))
+      .catch(() => setFailed(true));
+  }, [dispatch]);
+
+  // Hide groups with no products (an empty card looks broken) and repeats of the same category.
+  const seen = new Set<string>();
+  const groups = data
+    ? GROUPS.filter((g) => {
+        const group = data[g.key];
+        if (!group?.data?.length) return false;
+        const slug = group.detail?.slug ?? g.key;
+        if (seen.has(slug)) return false;
+        seen.add(slug);
+        return true;
+      })
+    : GROUPS;
+  if (failed || (data && groups.length === 0)) return null;
 
   return (
-    !apiHit ? 
-    <div className="w-full mx-auto flex gap-4 flex-wrap justify-evenly p-3">
-      <AccSkeletonCard />
-      <AccSkeletonCard />
-      <AccSkeletonCard />
-      <AccSkeletonCard />
-    </div>
-    : (
-      <div className="flex font-serif bg-gray-300 md:px-3 my-3 flex-wrap justify-around w-[100%] py-4 mx-auto">
-        <Card type={"category"} data={data.acessories} title="Find your favourite accessories" />
-        <Card type={"category"} data={data.batteries} title="Choose your car battery" />
-        <Card type={"sub-category"} data={data.wiring_harness} title="Wiring harness ISO" />
-        <Card type={"sub-category"} data={data.frames_and_fascia} title="Frames and fascias" />
-      </div>
-    )
+    <section className="py-12 sm:py-16" aria-labelledby="accessories-title">
+      <Container>
+        <SectionHeader eyebrow="Fitting essentials" title="Everything for the install" description="Harnesses, fascias, batteries and accessories to finish the job." />
+
+        <div className={`grid gap-5 sm:grid-cols-2 ${groups.length >= 4 ? "xl:grid-cols-4" : groups.length === 3 ? "xl:grid-cols-3" : ""}`}>
+          {groups.map(({ key, title, type }) => {
+            const group = data?.[key];
+            if (!group) {
+              return <div key={key} className="h-80 animate-pulse rounded-2xl bg-white ring-1 ring-kayhan-line" aria-hidden />;
+            }
+            const slug = group.detail?.slug;
+            // Title from the category actually returned (the API's "batteries" group currently returns Accessories).
+            const heading = (slug && NAME_BY_SLUG[slug]) || group.detail?.name || title;
+            const href = slug ? (type === "category" ? `/products?category=${slug}` : `/products/${slug}`) : null;
+            return (
+              <div key={key} className="flex flex-col rounded-2xl bg-white p-5 ring-1 ring-kayhan-line">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-kayhan-ink">{heading}</h3>
+                  {href && <TextLink href={href}>View all</TextLink>}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {group.data!.slice(0, 4).map((item: any, i: number) => {
+                    const src = productImage(item);
+                    return (
+                      <Link
+                        key={item.id ?? i}
+                        href={`/product/${item.slug}`}
+                        className="group rounded-xl bg-kayhan-cream p-2 ring-1 ring-kayhan-line/60 transition hover:ring-kayhan-red/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-kayhan-red"
+                      >
+                        <div className="relative aspect-square">
+                          {src ? (
+                            <Image
+                              src={src}
+                              alt={item.name}
+                              fill
+                              sizes="(min-width: 1280px) 12vw, (min-width: 640px) 22vw, 45vw"
+                              className="object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <ImageOff className="h-6 w-6 text-gray-300" aria-hidden />
+                            </div>
+                          )}
+                        </div>
+                        <p className="mt-2 line-clamp-2 min-h-[2rem] px-1 text-xs font-medium leading-4 text-kayhan-ink">{item.name}</p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Container>
+    </section>
   );
 };
 
 export default Accessories;
-
-const Card = ({ type,data, title }) => {
-  return (
-    <div className="py-4 bg-white rounded-xl shadow-lg transition-transform transform   duration-300 ease-in-out mt-4 text-black w-[93%] md:w-[24%]">
-      <div className="w-[90%] mx-auto">
-        <p className="text-blue-600 text-lg font-semibold flex justify-between items-center pt-3">
-          {title}{" "}
-          <Link href= {type == 'category' ? `/products?${type}=${data?.detail?.slug}` : `/products/${data?.detail?.slug}`} className="text-gray-500">
-            <ArrowBigRightDashIcon />
-          </Link>
-        </p>
-        <div className="flex flex-wrap justify-between gap-2 mt-3">
-          {/* {[  
-            { img: "https://kayhanaudio.com.au/wp-content/uploads/2023/02/dashcam-scaled-1-1.jpg", label: "Dash Cam" },
-            { img: "https://kayhanaudio.com.au/wp-content/uploads/2023/02/DVD-2.jpg", label: "Rear Entertainment" },
-            { img: "https://kayhanaudio.com.au/wp-content/uploads/2023/02/BMW-5-Series-F10.jpg", label: "BMW Headunit" },
-            { img: "https://kayhanaudio.com.au/wp-content/uploads/2023/02/mkiisz.jpg", label: "BMW Headunit" }
-          ].map((item, index) => (
-            <div key={index} className="w-[47%] bg-gray-100 rounded-lg shadow-md p-2 py-4 flex flex-col items-center hover:bg-gray-200 transition-all">
-              <Image className="rounded-md" src={item.img} alt={item.label} width={130} height={200} />
-              <p className="font-medium text-sm mt-2 text-center text-gray-700">{item.label}</p>
-            </div>
-          ))} */}
-          {data.data.map((item, index) => (
-            <Link
-            href={`product/${item.slug}`}
-              key={index}
-              className="w-[47%] bg-gray-100 hover:scale-105 rounded-lg shadow-md p-2 py-4 flex flex-col items-center hover:bg-gray-200 transition-all"
-            >
-              <Image
-                className="rounded-md h-[140px]"
-                src={
-                  item.images[0].image.includes("http")
-                    ? item.images[0].image
-                    : process.env.NEXT_PUBLIC_S3_IMG_URL + item.images[0].image
-                }
-                alt={item.label}
-                width={130}
-                height={200}
-              />
-              <p className="font-serif text-start text-sm mt-2 line-clamp-1  text-gray-700">
-                {item.name}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
