@@ -412,6 +412,7 @@ export const orders_colomn = () => {
           [ORDER_STATUS.canceled]: "Cancelled",
           [ORDER_STATUS.shipped]: "Shipped",
           [ORDER_STATUS.delivered]: "Delivered",
+          [ORDER_STATUS.pickup]: "Picked up",
           [ORDER_STATUS.returned]: "Refunded",
           [ORDER_STATUS.trashed]: "Trashed",
         };
@@ -576,6 +577,7 @@ export const my_orders_colomn = () => {
           [ORDER_STATUS.canceled]: "Cancelled",
           [ORDER_STATUS.shipped]: "Shipped",
           [ORDER_STATUS.delivered]: "Delivered",
+          [ORDER_STATUS.pickup]: "Picked up",
         };
 
         if (row.payment_status === PAYMENT_STATUS.pending) {

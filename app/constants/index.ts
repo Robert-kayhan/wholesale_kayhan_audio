@@ -47,6 +47,7 @@ export const ORDER_STATUS = {
   returned: 5,
   failed_payment: 6,
   trashed: 7,
+  pickup: 9,
 };
 
 export const SHIPPMENT_METHOD = {

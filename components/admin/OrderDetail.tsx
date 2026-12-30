@@ -180,6 +180,9 @@ const OrderDetail = ({ order, viewDetail }) => {
         {order.status == ORDER_STATUS.delivered &&
           order.payment_status == PAYMENT_STATUS.paid &&
           "Delivered"}
+        {order.status == ORDER_STATUS.pickup &&
+          order.payment_status == PAYMENT_STATUS.paid &&
+          "Picked up"}
         {order.status == ORDER_STATUS.processing &&
           order.payment_status == PAYMENT_STATUS.paid &&
           "Processing"}
